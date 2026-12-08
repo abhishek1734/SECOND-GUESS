@@ -6,6 +6,7 @@ import { Aperture, Settings2, Sun, Moon, Trophy, Volume2, VolumeX } from 'lucide
 import { categories, categoryById } from './data/categories'
 import { useGame } from './store/game'
 import { useGameEffects } from './hooks/useGameEffects'
+import { useScoreboard } from './hooks/useScoreboard'
 import { RunBackdrop } from './components/Art'
 import { Landing, type Challenge } from './components/Landing'
 import { Leaderboard, Settings, ShareSheet } from './components/Sheets'
@@ -34,7 +35,7 @@ class GameBoundary extends Component<{ children: ReactNode }, { failed: boolean 
 function App() {
   const state = useGame()
   const { phase, category, sound: soundOn, light, result } = state
-  const [sheet, setSheet] = useState<'settings' | 'leaderboard' | 'share' | null>(null)
+  const [sheet, setSheet] = useState<'settings' | 'leaderboard' | 'live-board' | 'share' | null>(null)
   const [challenge] = useState(readChallenge)
   const userPrefersReduced = useReducedMotion()
   const reduced = state.reduced || !!userPrefersReduced
@@ -42,6 +43,7 @@ function App() {
   const activeCategory = categoryById(category)
   const isPlaying = ['play', 'correct', 'wrong', 'doubt'].includes(phase)
   const screen = isPlaying ? 'play' : phase
+  const live = useScoreboard(category, state.score, state.right, isPlaying || phase === 'over')
 
   useEffect(() => {
     document.documentElement.dataset.theme = light ? 'light' : 'dark'
@@ -118,14 +120,15 @@ function App() {
           exit={{ opacity: 0, y: reduced ? 0 : -6 }} transition={{ duration: .17, ease: enter }}>
           {screen === 'landing' && <Landing reduced={reduced} challenge={challenge} leaderboard={() => setSheet('leaderboard')} />}
           {screen === 'countdown' && <Countdown count={countdown} category={activeCategory} reduced={reduced} />}
-          {screen === 'play' && <Play category={activeCategory} progress={progress} seconds={seconds} reduced={reduced} challenge={target} onBack={state.home} />}
+          {screen === 'play' && <Play category={activeCategory} progress={progress} seconds={seconds} reduced={reduced} challenge={target} onBack={state.home}
+            board={live.board} rank={live.rank} openScoreboard={() => setSheet(live.board ? 'live-board' : 'leaderboard')} />}
           {screen === 'over' && <Results category={activeCategory} challenge={target} reduced={reduced} share={() => setSheet('share')} leaderboard={() => setSheet('leaderboard')} />}
         </motion.main>
       </AnimatePresence>
-      {screen === 'landing' && <footer className="footer content-width"><span className="mono"><Aperture size={15} /> SECOND GUESS</span><span>Personal scores stay in this browser.</span></footer>}
+      {screen === 'landing' && <footer className="footer content-width"><span className="mono"><Aperture size={15} /> SECOND GUESS</span><span>Run history stays in this browser.</span></footer>}
     </motion.div>
     {sheet === 'settings' && <Settings close={close} />}
-    {sheet === 'leaderboard' && <Leaderboard close={close} initial={category} />}
+    {(sheet === 'leaderboard' || sheet === 'live-board') && <Leaderboard close={close} initial={category} global={sheet === 'live-board'} />}
     {sheet === 'share' && result && <ShareSheet close={close} run={result} />}
   </MotionConfig>
 }

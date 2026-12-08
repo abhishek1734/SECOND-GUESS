@@ -1,0 +1,133 @@
+import { createHash } from 'node:crypto'
+import type { IncomingMessage, ServerResponse } from 'node:http'
+import postgres from 'postgres'
+import { categories } from '../src/data/categories'
+import type { BoardStanding } from '../src/lib/scoreboard'
+
+type ScoreRequest = IncomingMessage & { body?: unknown }
+const connection = process.env.DATABASE_URL || process.env.POSTGRES_URL
+const sql = connection ? postgres(connection, { max: 2, idle_timeout: 15, connect_timeout: 5, prepare: false }) : undefined
+let schemaReady: Promise<void> | undefined
+
+function prepareSchema(db: NonNullable<typeof sql>) {
+  schemaReady ??= db.begin(async tx => {
+    // Serialize initialization across cold starts.
+    await tx`SELECT pg_advisory_xact_lock(634951207::bigint)`
+    await tx`
+      CREATE TABLE IF NOT EXISTS second_guess_scores (
+        category text NOT NULL,
+        player_key text NOT NULL,
+        score integer NOT NULL CHECK (score > 0),
+        correct integer NOT NULL CHECK (correct > 0),
+        scored_at timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY (category, player_key)
+      )
+    `
+    await tx`
+      CREATE INDEX IF NOT EXISTS second_guess_scores_order
+        ON second_guess_scores (category, score DESC, scored_at, player_key)
+    `
+  }).then(() => undefined).catch((error: unknown) => {
+    schemaReady = undefined
+    throw error
+  })
+  return schemaReady
+}
+
+function json(res: ServerResponse, status: number, body: unknown) {
+  res.statusCode = status
+  res.setHeader('Content-Type', 'application/json; charset=utf-8')
+  res.setHeader('Cache-Control', 'no-store')
+  res.end(JSON.stringify(body))
+}
+
+function points(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 2147483647
+}
+
+async function requestBody(req: ScoreRequest) {
+  if (req.body !== null && typeof req.body === 'object') return req.body
+  if (typeof req.body === 'string') return JSON.parse(req.body) as unknown
+  let raw = ''
+  for await (const chunk of req) {
+    raw += chunk.toString()
+    if (raw.length > 1024) return null
+  }
+  return JSON.parse(raw) as unknown
+}
+
+export default async function handler(req: ScoreRequest, res: ServerResponse) {
+  if (req.method !== 'GET' && req.method !== 'POST') {
+    res.setHeader('Allow', 'GET, POST')
+    json(res, 405, { error: 'method' })
+    return
+  }
+  if (!sql) { json(res, 503, { error: 'unconfigured' }); return }
+
+  const authorization = req.headers.authorization ?? ''
+  const token = authorization.match(/^Bearer ([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i)?.[1]
+  if (!token) { json(res, 401, { error: 'identity' }); return }
+
+  const url = new URL(req.url ?? '/', 'http://localhost')
+  let category: unknown = url.searchParams.get('category')
+  let score: unknown = Number(url.searchParams.get('score') ?? 0)
+  let correct: unknown = 0
+  if (req.method === 'POST') {
+    const body = await requestBody(req).catch(() => null)
+    if (!body || typeof body !== 'object') { json(res, 400, { error: 'body' }); return }
+    ;({ category, score, correct } = body as Record<string, unknown>)
+  }
+  if (!categories.some(item => item.id === category) || typeof category !== 'string' || !points(score)) {
+    json(res, 400, { error: 'score or category' })
+    return
+  }
+  if (req.method === 'POST' && (!points(correct) || correct === 0 || score < correct * 100 || score > correct * 375)) {
+    json(res, 400, { error: 'score' })
+    return
+  }
+
+  const playerKey = createHash('sha256').update(token.toLowerCase()).digest('hex')
+  const playerName = `Player ${playerKey.slice(0, 6).toUpperCase()}`
+  try {
+    await prepareSchema(sql)
+    if (req.method === 'POST' && typeof correct === 'number') {
+      await sql`
+        INSERT INTO second_guess_scores (category, player_key, score, correct)
+        VALUES (${category}, ${playerKey}, ${score}, ${correct})
+        ON CONFLICT (category, player_key) DO UPDATE SET
+          score = EXCLUDED.score,
+          correct = EXCLUDED.correct,
+          scored_at = now()
+        WHERE EXCLUDED.score > second_guess_scores.score
+      `
+    }
+
+    const [board] = await sql<[BoardStanding]>`
+      WITH top_scores AS (
+        SELECT player_key, score, correct, scored_at
+        FROM second_guess_scores
+        WHERE category = ${category}
+        ORDER BY score DESC, scored_at, player_key
+        LIMIT 10
+      ),
+      ranked AS (
+        SELECT RANK() OVER (ORDER BY score DESC)::int AS rank,
+               'Player ' || upper(substr(player_key, 1, 6)) AS name,
+               score, correct, player_key = ${playerKey} AS self, scored_at, player_key
+        FROM top_scores
+      )
+      SELECT
+        COALESCE((SELECT jsonb_agg(jsonb_build_object('rank', rank, 'name', name, 'score', score, 'correct', correct, 'self', self)
+                      ORDER BY score DESC, scored_at, player_key) FROM ranked), '[]'::jsonb) AS leaders,
+        CASE WHEN ${score}::int > 0 THEN (
+          SELECT count(*)::int + 1 FROM second_guess_scores
+          WHERE category = ${category} AND player_key <> ${playerKey} AND score > ${score}
+        ) END AS "currentRank",
+        (SELECT count(*)::int FROM second_guess_scores WHERE category = ${category}) AS players,
+        ${playerName}::text AS "playerName"
+    `
+    json(res, 200, board)
+  } catch {
+    json(res, 503, { error: 'unavailable' })
+  }
+}

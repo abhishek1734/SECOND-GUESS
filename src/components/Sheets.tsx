@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Award, Check, Copy, Download, ExternalLink, Link, Share2, Volume2, Moon, PersonStanding } from 'lucide-react'
 import { categories, categoryById, type CategoryId } from '../data/categories'
-import { useGame, badgeNames, type Run } from '../store/game'
+import { useGame, badgeNames, tier, tierNames, type Run } from '../store/game'
 import { challengeUrl, copyText, gameUrl, scoreCard } from '../lib/share'
 import { format } from '../lib/motion'
 import { sound } from '../lib/audio'
 import { Dialog } from './Dialog'
+import { useScoreboard } from '../hooks/useScoreboard'
 
 export function Settings({ close }: { close: () => void }) {
   const game = useGame()
@@ -17,14 +18,38 @@ export function Settings({ close }: { close: () => void }) {
   </Dialog>
 }
 
-export function Leaderboard({ close, initial }: { close: () => void; initial: CategoryId }) {
+export function Leaderboard({ close, initial, global = false }: { close: () => void; initial: CategoryId; global?: boolean }) {
   const { history, badges } = useGame()
   const [filter, setFilter] = useState<CategoryId>(initial)
+  const [showGlobal, setShowGlobal] = useState(global)
+  const { board } = useScoreboard(filter, 0, 0, showGlobal)
   const runs = history.filter(run => run.category === filter).sort((a, b) => b.score - a.score || b.ended - a.ended).slice(0, 10)
-  return <Dialog title="Leaderboard" description="Your top 10 runs in this browser." close={close}>
+
+  return <Dialog title="Leaderboard" description={showGlobal ? 'Top players in this category, refreshed every few seconds.' : 'Your top 10 runs in this browser.'} close={close}>
+    <div className="leaderboard-views" role="group" aria-label="Leaderboard view">
+      <button className="quiet-button" aria-pressed={!showGlobal} onClick={() => setShowGlobal(false)}>Your runs</button>
+      <button className="quiet-button" aria-pressed={showGlobal} onClick={() => setShowGlobal(true)}>Global scores</button>
+    </div>
     <label className="filter-label">Category<select value={filter} onChange={event => setFilter(event.target.value as CategoryId)}>{categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
-    {runs.length ? <ol className="ranks">{runs.map((run, index) => <li key={`${run.ended}-${index}`}><span className="mono">{String(index + 1).padStart(2, '0')}</span><span>{run.correct} correct · {run.longest} streak</span><strong>{format(run.score)}</strong></li>)}</ol> : <p className="empty-board">Finish a run to put a score on the board.</p>}
-    <h3 className="board-badges-heading">Badges</h3><div className="earned-badges">{badgeNames.map(badge => <span key={badge} className={badges.includes(badge) ? '' : 'unearned'}><Award size={15} />{badge}<span className="sr-only">{badges.includes(badge) ? ' earned' : ' locked'}</span></span>)}</div>
+    {showGlobal ? (
+      <section aria-label="Global scores" aria-busy={board === undefined}>
+        {board ? <>
+          <p className="global-identity">You’re <strong>{board.playerName}</strong> on this board.</p>
+          {board.leaders.length ? <ol className="ranks global-ranks">{board.leaders.map((entry, index) => (
+            <li key={`${entry.name}-${index}`} className={entry.self ? 'rank-self' : undefined}>
+              <span className="mono">#{entry.rank}</span>
+              <span><b>{entry.self ? 'You' : entry.name}</b><small>{tierNames[tier(entry.correct) - 1]}</small></span>
+              <strong>{format(entry.score)}</strong>
+            </li>
+          ))}</ol> : <p className="empty-board">Be the first to score in this category.</p>}
+        </> : <p className="empty-board" role="status">
+          {board === undefined ? 'Loading global scores…' : 'Global scores are unavailable. Your runs are still saved in this browser.'}
+        </p>}
+      </section>
+    ) : <>
+      {runs.length ? <ol className="ranks">{runs.map((run, index) => <li key={`${run.ended}-${index}`}><span className="mono">{String(index + 1).padStart(2, '0')}</span><span>{run.correct} correct · {run.longest} streak</span><strong>{format(run.score)}</strong></li>)}</ol> : <p className="empty-board">Finish a run to put a score on the board.</p>}
+      <h3 className="board-badges-heading">Badges</h3><div className="earned-badges">{badgeNames.map(badge => <span key={badge} className={badges.includes(badge) ? '' : 'unearned'}><Award size={15} />{badge}<span className="sr-only">{badges.includes(badge) ? ' earned' : ' locked'}</span></span>)}</div>
+    </>}
   </Dialog>
 }
 

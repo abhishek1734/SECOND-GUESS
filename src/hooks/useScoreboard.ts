@@ -1,0 +1,48 @@
+import { useEffect, useRef, useState } from 'react'
+import type { CategoryId } from '../data/categories'
+import { scoreboardIdentity, type BoardStanding } from '../lib/scoreboard'
+
+type BoardResponse = { category: CategoryId; score: number; board: BoardStanding | null }
+
+export function useScoreboard(category: CategoryId, score = 0, correct = 0, active = true) {
+  const [response, setResponse] = useState<BoardResponse>()
+  const published = useRef<Partial<Record<CategoryId, number>>>({})
+
+  useEffect(() => {
+    if (!active) return
+    const request = new AbortController()
+    let timer: ReturnType<typeof setTimeout>
+    const update = async () => {
+      try {
+        const publish = correct > 0 && score > (published.current[category] ?? 0)
+        const query = new URLSearchParams({ category, score: String(score) })
+        const headers = { Authorization: `Bearer ${scoreboardIdentity()}` }
+        const result = await fetch(publish ? '/api/scoreboard' : `/api/scoreboard?${query}`, {
+          signal: request.signal,
+          ...(publish ? {
+            method: 'POST',
+            headers: { ...headers, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ category, score, correct }),
+          } : { headers }),
+        })
+        if (!result.ok) throw new Error('Scores unavailable')
+        const board = await result.json() as BoardStanding
+        if (request.signal.aborted) return
+        if (publish) published.current[category] = score
+        setResponse({ category, score, board })
+      } catch {
+        if (!request.signal.aborted) setResponse({ category, score, board: null })
+      } finally {
+        if (!request.signal.aborted) timer = setTimeout(update, 6000)
+      }
+    }
+    void update()
+    return () => { request.abort(); clearTimeout(timer) }
+  }, [category, score, correct, active])
+
+  const current = response?.category === category ? response : undefined
+  return {
+    board: current?.board,
+    rank: current?.score === score ? current.board?.currentRank ?? null : null,
+  }
+}

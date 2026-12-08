@@ -21,4 +21,10 @@ The typed question bank lives in `src/data/questions.ts`. Append a row to a cate
 
 ## GitHub Pages
 
-In the repository settings, open **Pages** and choose **GitHub Actions** as the build and deployment source. The included workflow builds and publishes `dist` on pushes to `main` and can also be run manually. No database or production secrets are required.
+In the repository settings, open **Pages** and choose **GitHub Actions** as the build and deployment source. The included workflow builds and publishes `dist` on pushes to `main` and can also be run manually. The browser-local scores work without a database or production secrets.
+
+## Live scoreboard on Vercel
+
+Connect a PostgreSQL database to the Vercel project and expose its pooled connection string to the server as `DATABASE_URL` or `POSTGRES_URL`. Deploy the project with that environment variable. The scoreboard API creates the `second_guess_scores` table on first use, so the database role needs permission to create that table and its index.
+
+The shared board refreshes approximately every six seconds and records each browser’s best score per category. Your live rank compares the current run with the other players’ best scores. Public entries use automatically assigned player names. Scoring takes place in the browser, so shared scores are suitable for casual play. When the API is unavailable, the in-game scoreboard switches to personal scores stored in the current browser.

@@ -8,6 +8,8 @@ import { enter, exit, format, spring } from '../../lib/motion'
 import { sound } from '../../lib/audio'
 import { multiplier, tier, tierNames, useGame } from '../../store/game'
 import { QuestionVisual } from './QuestionVisual'
+import { Scoreboard } from './Scoreboard'
+import type { BoardStanding } from '../../lib/scoreboard'
 
 const taunts = [
   'Easy one. That’s what makes it suspicious.',
@@ -56,13 +58,23 @@ function OptionList({ game, reduced }: { game: ReturnType<typeof useGame.getStat
   </div>
 }
 
-export function Play({ category, progress, seconds, reduced, challenge, onBack }: {
-  category: Category; progress: MotionValue<number>; seconds: number; reduced: boolean; challenge?: number; onBack: () => void
+export function Play({ category, progress, seconds, reduced, challenge, onBack, board, rank, openScoreboard }: {
+  category: Category
+  progress: MotionValue<number>
+  seconds: number
+  reduced: boolean
+  challenge?: number
+  onBack: () => void
+  board: BoardStanding | null | undefined
+  rank: number | null
+  openScoreboard: () => void
 }) {
   const game = useGame()
   const heading = useRef<HTMLHeadingElement>(null)
   const { phase, question, number, score, streak, hinted, selected, order } = game
   const best = game.personalBests[category.id] ?? 0
+  const level = tier(number - 1)
+  const localRank = score > 0 ? 1 + game.history.filter(run => run.category === category.id && run.score > score).length : null
   useEffect(() => {
     const target = heading.current
     if (!target) return
@@ -95,11 +107,12 @@ export function Play({ category, progress, seconds, reduced, challenge, onBack }
         <span className={`timer-number mono ${isUrgent ? 'urgent' : ''}`}><Clock3 size={14} /> {ordinal(seconds)}s</span>
       </div>
     </div>
+    <Scoreboard board={board} rank={rank} localBest={best} localRank={localRank} level={level} open={openScoreboard} />
     <AnimatePresence mode="popLayout" initial={false}>
       <motion.div className="question-panel" key={number} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8, scale: .96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }} exit={reduced ? { opacity: 0 } : { opacity: 0, x: -16 }} transition={{ duration: .23, ease: phase === 'correct' ? exit : enter }}>
         <div className="question-top mono">
-          <motion.span key={tier(number - 1)} className="question-tier" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}>{tierNames[tier(number - 1) - 1]}</motion.span>
+          <motion.span key={tier(number - 1)} className="question-tier" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}>{tierNames[level - 1]}</motion.span>
           <span>{question.type}</span>
         </div>
         <h1 ref={heading} tabIndex={-1}>{question.prompt}</h1>

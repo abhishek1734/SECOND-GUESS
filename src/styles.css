@@ -436,3 +436,46 @@ kbd { font-size: .84em; padding: 2px 4px; border: 1px solid currentColor; border
   .run-mark-cross { right: 17%; }
   .screen-over .run-mark-grid, .screen-over .run-mark-square { display: none; }
 }
+
+.play { position: relative; }
+.game-scoreboard {
+  margin-top: 10px;
+  padding: 0 12px 9px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.game-scoreboard-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  color: var(--active-ink);
+  border-bottom: 1px solid var(--line-faint);
+  font-size: 12px;
+}
+.game-scoreboard-title:hover { color: var(--text); }
+.scoreboard-live, .scoreboard-local { display: flex; align-items: center; gap: 4px; margin-left: auto; color: var(--muted); font-size: 10px; }
+.scoreboard-live i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+.scoreboard-arrow { flex: none; }
+.scoreboard-arrow-alone { margin-left: auto; }
+.game-scoreboard-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; margin-top: 8px; }
+.game-scoreboard-metrics div { display: grid; align-content: start; gap: 2px; }
+.game-scoreboard-metrics dt { color: var(--muted); font-size: 10px; }
+.game-scoreboard-metrics dd { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; color: var(--text); font: 700 14px/1.25 var(--display); }
+.game-scoreboard-metrics span { color: var(--active-ink); font-size: 10px; font-weight: 650; }
+.leaderboard-views { display: flex; gap: 7px; margin-bottom: 12px; }
+.leaderboard-views button { font-size: 12px; }
+.leaderboard-views button[aria-pressed="true"] { color: var(--button-ink); background: var(--accent-fill); border-color: var(--accent-fill); }
+.global-identity { margin-top: 12px; color: var(--muted); font-size: 12px; }
+.global-identity strong { color: var(--text); }
+.global-ranks li { padding-block: 5px; }
+.global-ranks li small { display: block; color: var(--muted); font-size: 10px; letter-spacing: 0; }
+.global-ranks .rank-self { color: var(--accent-ink); background: var(--accent-wash); }
+
+@media (min-width: 1260px) {
+  .game-scoreboard { position: absolute; top: 67px; left: calc(100% + 16px); width: 216px; margin-top: 0; }
+  .game-scoreboard-metrics { grid-template-columns: 1fr; gap: 12px; }
+}
