@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Press **Prove it** and choose a category to begin. Press **1–4** to answer, **Enter** or **Space** to activate focused controls, **R** to retry, and **Escape** to leave a run or close a menu. Settings include sound and reduced motion. Finish a run to unlock Chaos Mode.
+Press **Prove it** and choose a category to begin. Press **1–4** to answer, **Enter** or **Space** to activate focused controls, **R** to retry, and **Escape** to leave a run or close a menu. Background music starts after the first interaction. Settings include separate toggles for music, sound effects, and reduced motion. Finish a run to unlock Chaos Mode.
 
 The game stores personal bests, recent runs, and badges in the current browser. The percentages displayed during a run are fictional and part of the game. Share a score as text or a PNG, or copy a challenge that preselects a category and a score to beat.
 
@@ -25,6 +25,8 @@ In the repository settings, open **Pages** and choose **GitHub Actions** as the 
 
 ## Live scoreboard on Vercel
 
-Connect a PostgreSQL database to the Vercel project and expose its pooled connection string to the server as `DATABASE_URL` or `POSTGRES_URL`. Deploy the project with that environment variable. The scoreboard API creates the `second_guess_scores` table on first use, so the database role needs permission to create that table and its index.
+Connect a PostgreSQL database to the Vercel project and expose its pooled connection string to the server as `DATABASE_URL` or `POSTGRES_URL`. Deploy the project with that environment variable. The scoreboard API creates the `second_guess_scores` and `second_guess_presence` tables and their indexes on first use. The database role needs permission to create them.
 
 The shared board refreshes approximately every six seconds and records each browser’s best score per category. Your live rank compares the current run with the other players’ best scores. Public entries use automatically assigned player names. Scoring takes place in the browser, so shared scores are suitable for casual play. When the API is unavailable, the in-game scoreboard switches to personal scores stored in the current browser.
+
+The home screen and leaderboard show the total number of browsers actively in a run across all categories. The game sends a heartbeat every 15 seconds while a run is visible. A browser drops out of the count 45 seconds after its last heartbeat. The indicator appears when the live count is available.

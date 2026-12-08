@@ -6,6 +6,7 @@ import { useGame } from '../store/game'
 import { enter, format } from '../lib/motion'
 import { sound } from '../lib/audio'
 import { Art } from './Art'
+import { LivePlayers } from './LivePlayers'
 
 export interface Challenge { category: Category; score: number }
 
@@ -32,12 +33,15 @@ function CategoryCard({ category, index, reduced, target }: { category: Category
   </motion.button>
 }
 
-export function Landing({ start }: { start: () => void }) {
+export function Landing({ start, livePlayers }: { start: () => void; livePlayers: number | null }) {
   const bests = useGame(state => state.personalBests)
   const high = Math.max(0, ...Object.values(bests))
 
   return <section className="title-screen content-width" aria-labelledby="home-title">
-    <p className="title-eyebrow">THE DESIGNER'S PLAYGROUND</p>
+    <div className="title-eyebrows">
+      <p className="title-eyebrow">THE DESIGNER'S PLAYGROUND</p>
+      {livePlayers !== null && <LivePlayers count={livePlayers} />}
+    </div>
     <h1 id="home-title">Think you're a <span>good designer?</span></h1>
     <p className="title-description">Test your design knowledge, challenge your visual instincts and see how far you can go without making a mistake.</p>
     <button className="title-start" type="button" onClick={start}>Prove it <ArrowUpRight size={19} aria-hidden="true" /></button>

@@ -9,7 +9,7 @@ import { sound } from '../../lib/audio'
 import { multiplier, tier, tierNames, useGame } from '../../store/game'
 import { QuestionVisual } from './QuestionVisual'
 import { Scoreboard } from './Scoreboard'
-import type { BoardStanding } from '../../lib/scoreboard'
+import { localPlace, type BoardStanding } from '../../lib/scoreboard'
 
 const ordinal = (number: number) => String(number).padStart(2, '0')
 
@@ -64,7 +64,7 @@ export function Play({ category, progress, seconds, reduced, challenge, onBack, 
   const heading = useRef<HTMLHeadingElement>(null)
   const { phase, question, number, score, streak, hinted, selected, order } = game
   const level = tier(number - 1)
-  const localRank = score > 0 ? 1 + game.history.filter(run => run.category === category.id && run.score > score).length : null
+  const localRank = score > 0 ? localPlace(game.history, category.id, score) : null
   useEffect(() => {
     const target = heading.current
     if (!target) return

@@ -30,6 +30,15 @@ function prepareSchema(db: NonNullable<typeof sql>) {
       CREATE INDEX IF NOT EXISTS second_guess_scores_order
         ON second_guess_scores (category, score DESC, scored_at, player_key)
     `
+    await tx`
+      CREATE TABLE IF NOT EXISTS second_guess_presence (
+        player_key text PRIMARY KEY,
+        last_seen timestamptz NOT NULL DEFAULT now()
+      )
+    `
+    await tx`
+      CREATE INDEX IF NOT EXISTS second_guess_presence_last_seen ON second_guess_presence (last_seen)
+    `
   }).then(() => undefined).catch((error: unknown) => {
     schemaReady = undefined
     throw error
@@ -59,6 +68,22 @@ async function requestBody(req: ScoreRequest) {
   return JSON.parse(raw) as unknown
 }
 
+async function countPlayers(db: NonNullable<typeof sql>, playerKey: string, heartbeat: boolean) {
+  if (heartbeat) {
+    await db`
+      INSERT INTO second_guess_presence (player_key) VALUES (${playerKey})
+      ON CONFLICT (player_key) DO UPDATE SET last_seen = now()
+    `
+    await db`DELETE FROM second_guess_presence WHERE last_seen <= now() - interval '1 day'`
+  }
+  const [presence] = await db<[{ livePlayers: number }]>`
+    SELECT count(*)::int AS "livePlayers"
+    FROM second_guess_presence
+    WHERE last_seen > now() - interval '45 seconds'
+  `
+  return presence
+}
+
 export default async function handler(req: ScoreRequest, res: ServerResponse) {
   if (req.method !== 'GET' && req.method !== 'POST') {
     res.setHeader('Allow', 'GET, POST')
@@ -72,6 +97,17 @@ export default async function handler(req: ScoreRequest, res: ServerResponse) {
   if (!token) { json(res, 401, { error: 'identity' }); return }
 
   const url = new URL(req.url ?? '/', 'http://localhost')
+  const playerKey = createHash('sha256').update(token.toLowerCase()).digest('hex')
+  if (url.searchParams.get('presence') === '1') {
+    try {
+      await prepareSchema(sql)
+      json(res, 200, await countPlayers(sql, playerKey, req.method === 'POST'))
+    } catch {
+      json(res, 503, { error: 'unavailable' })
+    }
+    return
+  }
+
   let category: unknown = url.searchParams.get('category')
   let score: unknown = Number(url.searchParams.get('score') ?? 0)
   let correct: unknown = 0
@@ -89,7 +125,6 @@ export default async function handler(req: ScoreRequest, res: ServerResponse) {
     return
   }
 
-  const playerKey = createHash('sha256').update(token.toLowerCase()).digest('hex')
   const playerName = `Player ${playerKey.slice(0, 6).toUpperCase()}`
   try {
     await prepareSchema(sql)
@@ -126,8 +161,14 @@ export default async function handler(req: ScoreRequest, res: ServerResponse) {
           SELECT count(*)::int + 1 FROM second_guess_scores
           WHERE category = ${category} AND player_key <> ${playerKey} AND score > ${score}
         ) END AS "currentRank",
+        CASE WHEN self.player_key IS NOT NULL THEN (
+          SELECT count(*)::int + 1 FROM second_guess_scores AS other
+          WHERE other.category = self.category AND other.score > self.score
+        ) END AS "playerRank",
         (SELECT count(*)::int FROM second_guess_scores WHERE category = ${category}) AS players,
         ${playerName}::text AS "playerName"
+      FROM (SELECT 1) AS standing
+      LEFT JOIN second_guess_scores AS self ON self.category = ${category} AND self.player_key = ${playerKey}
     `
     json(res, 200, board)
   } catch {

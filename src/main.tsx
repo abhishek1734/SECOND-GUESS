@@ -5,6 +5,8 @@ import { createRoot } from 'react-dom/client'
 import { Settings2, Trophy, Volume2, VolumeX } from 'lucide-react'
 import { categories, categoryById } from './data/categories'
 import { useGame } from './store/game'
+import { useBackgroundMusic } from './hooks/useBackgroundMusic'
+import { useLivePlayers } from './hooks/useLivePlayers'
 import { useGameEffects } from './hooks/useGameEffects'
 import { useScoreboard } from './hooks/useScoreboard'
 import { RunBackdrop } from './components/Art'
@@ -13,7 +15,8 @@ import { Leaderboard, Settings, ShareSheet } from './components/Sheets'
 import { Countdown, Play } from './features/game/Play'
 import { Results } from './features/game/Results'
 import { sound } from './lib/audio'
-import { enter } from './lib/motion'
+import { enter, format } from './lib/motion'
+import { localPlace } from './lib/scoreboard'
 
 function readChallenge(): Challenge | undefined {
   const query = new URLSearchParams(window.location.search)
@@ -45,6 +48,7 @@ function goHome() {
 }
 
 function App() {
+  useBackgroundMusic()
   const state = useGame()
   const { phase, category, sound: soundOn, result } = state
   const [sheet, setSheet] = useState<'settings' | 'leaderboard' | 'live-board' | 'share' | null>(null)
@@ -55,7 +59,12 @@ function App() {
   const activeCategory = categoryById(category)
   const isPlaying = ['play', 'correct', 'wrong', 'doubt'].includes(phase)
   const screen = isPlaying ? 'play' : phase
-  const live = useScoreboard(category, state.score, state.right, isPlaying || phase === 'over')
+  const live = useScoreboard(category, state.score, state.right, isPlaying || phase === 'over' || phase === 'landing')
+  const livePlayers = useLivePlayers(screen === 'play' || screen === 'countdown',
+    screen === 'landing' || sheet === 'leaderboard' || sheet === 'live-board')
+  const recentRun = state.history.find(run => run.category === category)
+  const rank = live.board ? live.board.playerRank ?? null : recentRun ? localPlace(state.history, category, recentRun.score) : null
+  const place = rank === null ? `Unranked in ${activeCategory.name}` : `${live.board ? 'Global' : 'Local'} rank #${format(rank)} in ${activeCategory.name}`
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -122,8 +131,10 @@ function App() {
             <img className="brand-icon" src="./favicon.svg" width={33} height={33} alt="" /><span>SECOND<span className="wordmark-gap"> </span>GUESS<span className="brand-dot">.</span></span>
           </button>
           <div className="top-actions">
-            <button className="icon-button top-board" onClick={() => setSheet('leaderboard')} aria-label="Leaderboard" title="Leaderboard"><Trophy size={18} /></button>
-            <button className="icon-button" onClick={toggleSound} aria-label="Sound effects" aria-pressed={soundOn} title={soundOn ? 'Mute sound' : 'Unmute sound'}>{soundOn ? <Volume2 size={19} /> : <VolumeX size={19} />}</button>
+            <button className="icon-button top-board" onClick={() => setSheet(live.board ? 'live-board' : 'leaderboard')} aria-label="Leaderboard" aria-description={place} title={place}>
+              <span className="top-board-rank mono">{rank === null ? '—' : `#${format(rank)}`}</span><Trophy size={18} />
+            </button>
+            <button className="icon-button" onClick={toggleSound} aria-label="Sound effects" aria-pressed={soundOn} title={soundOn ? 'Mute sound effects' : 'Unmute sound effects'}>{soundOn ? <Volume2 size={19} /> : <VolumeX size={19} />}</button>
             <button className="icon-button settings-button" onClick={() => setSheet('settings')} aria-label="Settings" title="Settings"><Settings2 size={19} /></button>
           </div>
         </div>
@@ -140,7 +151,7 @@ function App() {
       <AnimatePresence mode="wait" initial={false}>
         <motion.main key={screen} className="main-view" initial={{ opacity: 0, y: reduced ? 0 : 9 }} animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: reduced ? 0 : -6 }} transition={{ duration: .17, ease: enter }}>
-          {screen === 'landing' && <Landing start={openCategories} />}
+          {screen === 'landing' && <Landing start={openCategories} livePlayers={livePlayers} />}
           {screen === 'categories' && <CategorySelect reduced={reduced} challenge={challenge} />}
           {screen === 'countdown' && <Countdown count={countdown} category={activeCategory} reduced={reduced} />}
           {screen === 'play' && <Play category={activeCategory} progress={progress} seconds={seconds} reduced={reduced} challenge={target} onBack={state.chooseCategory}
@@ -150,7 +161,7 @@ function App() {
       </AnimatePresence>
     </motion.div>
     {sheet === 'settings' && <Settings close={close} />}
-    {(sheet === 'leaderboard' || sheet === 'live-board') && <Leaderboard close={close} initial={category} global={sheet === 'live-board'} />}
+    {(sheet === 'leaderboard' || sheet === 'live-board') && <Leaderboard close={close} initial={category} livePlayers={livePlayers} global={sheet === 'live-board'} />}
     {sheet === 'share' && result && <ShareSheet close={close} run={result} />}
   </MotionConfig>
 }

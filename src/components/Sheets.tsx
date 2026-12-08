@@ -1,55 +1,85 @@
 import { useState } from 'react'
-import { Award, Check, Copy, Download, ExternalLink, Link, Share2, Volume2, PersonStanding } from 'lucide-react'
+import { Award, Check, Copy, Download, ExternalLink, Link, Music2, Share2, Volume2, PersonStanding } from 'lucide-react'
 import { categories, categoryById, type CategoryId } from '../data/categories'
 import { useGame, badgeNames, tier, tierNames, type Run } from '../store/game'
 import { challengeUrl, copyText, gameUrl, scoreCard } from '../lib/share'
 import { format } from '../lib/motion'
 import { sound } from '../lib/audio'
+import { localPlace } from '../lib/scoreboard'
 import { Dialog } from './Dialog'
+import { LivePlayers } from './LivePlayers'
 import { useScoreboard } from '../hooks/useScoreboard'
 
 export function Settings({ close }: { close: () => void }) {
   const game = useGame()
   return <Dialog title="Settings" close={close}>
-    {([{ id: 'sound', label: 'Sound effects', icon: Volume2 }, { id: 'reduced', label: 'Reduce motion', icon: PersonStanding }] as const).map(({ id, label, icon: Icon }) =>
+    {([
+      { id: 'music', label: 'Music', icon: Music2 },
+      { id: 'sound', label: 'Sound effects', icon: Volume2 },
+      { id: 'reduced', label: 'Reduce motion', icon: PersonStanding },
+    ] as const).map(({ id, label, icon: Icon }) =>
       <button key={id} className="setting" role="switch" aria-checked={game[id]} onClick={() => { game.toggle(id); sound('click', useGame.getState().sound) }}>
         <Icon size={18} />{label}<i className={game[id] ? 'on' : ''} aria-hidden="true" />
       </button>)}
   </Dialog>
 }
 
-export function Leaderboard({ close, initial, global = false }: { close: () => void; initial: CategoryId; global?: boolean }) {
+export function Leaderboard({ close, initial, livePlayers, global = false }: { close: () => void; initial: CategoryId; livePlayers: number | null; global?: boolean }) {
   const { history, badges } = useGame()
   const [filter, setFilter] = useState<CategoryId>(initial)
   const [showGlobal, setShowGlobal] = useState(global)
   const { board } = useScoreboard(filter, 0, 0, showGlobal)
+  const latest = history.find(run => run.category === filter)
   const runs = history.filter(run => run.category === filter).sort((a, b) => b.score - a.score || b.ended - a.ended).slice(0, 10)
+  const rows = showGlobal
+    ? (board?.leaders ?? []).map((entry, index) => ({
+      key: `${entry.name}-${index}`, rank: entry.rank, name: entry.self ? 'You' : entry.name,
+      detail: tierNames[tier(entry.correct) - 1], score: entry.score, highlight: entry.self,
+    }))
+    : runs.map((run, index) => ({
+      key: `${run.ended}-${index}`, rank: localPlace(runs, filter, run.score),
+      name: `${run.correct} correct`, detail: `${run.longest} streak`, score: run.score, highlight: run === latest,
+    }))
+  const playerPlace = showGlobal ? board?.playerRank : latest && localPlace(history, filter, latest.score)
+  const description = showGlobal ? 'Top players in this category.' : 'Your top 10 runs in this browser.'
+  const empty = !showGlobal ? 'Finish a run to put a score on the board.'
+    : board ? 'Be the first to score in this category.'
+    : board === undefined ? 'Loading global scores…' : 'Global scores are unavailable. Your runs are still saved in this browser.'
 
-  return <Dialog title="Leaderboard" description={showGlobal ? 'Top players in this category, refreshed every few seconds.' : 'Your top 10 runs in this browser.'} close={close}>
-    <div className="leaderboard-views" role="group" aria-label="Leaderboard view">
-      <button className="quiet-button" aria-pressed={!showGlobal} onClick={() => setShowGlobal(false)}>Your runs</button>
-      <button className="quiet-button" aria-pressed={showGlobal} onClick={() => setShowGlobal(true)}>Global scores</button>
+  return <Dialog title="Leaderboard" description={description} close={close} className="leaderboard-dialog">
+    <div className="leaderboard-controls">
+      <div className="leaderboard-views" role="group" aria-label="Leaderboard view">
+        <button aria-pressed={!showGlobal} onClick={() => setShowGlobal(false)}>Your runs</button>
+        <button aria-pressed={showGlobal} onClick={() => setShowGlobal(true)}>Global scores</button>
+      </div>
+      <label className="filter-label"><span className="sr-only">Category</span>
+        <select value={filter} onChange={event => setFilter(event.target.value as CategoryId)}>
+          {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
+        </select>
+      </label>
     </div>
-    <label className="filter-label">Category<select value={filter} onChange={event => setFilter(event.target.value as CategoryId)}>{categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
-    {showGlobal ? (
-      <section aria-label="Global scores" aria-busy={board === undefined}>
-        {board ? <>
-          <p className="global-identity">You’re <strong>{board.playerName}</strong> on this board.</p>
-          {board.leaders.length ? <ol className="ranks global-ranks">{board.leaders.map((entry, index) => (
-            <li key={`${entry.name}-${index}`} className={entry.self ? 'rank-self' : undefined}>
-              <span className="mono">#{entry.rank}</span>
-              <span><b>{entry.self ? 'You' : entry.name}</b><small>{tierNames[tier(entry.correct) - 1]}</small></span>
-              <strong>{format(entry.score)}</strong>
-            </li>
-          ))}</ol> : <p className="empty-board">Be the first to score in this category.</p>}
-        </> : <p className="empty-board" role="status">
-          {board === undefined ? 'Loading global scores…' : 'Global scores are unavailable. Your runs are still saved in this browser.'}
-        </p>}
-      </section>
-    ) : <>
-      {runs.length ? <ol className="ranks">{runs.map((run, index) => <li key={`${run.ended}-${index}`}><span className="mono">{String(index + 1).padStart(2, '0')}</span><span>{run.correct} correct · {run.longest} streak</span><strong>{format(run.score)}</strong></li>)}</ol> : <p className="empty-board">Finish a run to put a score on the board.</p>}
-      <h3 className="board-badges-heading">Badges</h3><div className="earned-badges">{badgeNames.map(badge => <span key={badge} className={badges.includes(badge) ? '' : 'unearned'}><Award size={15} />{badge}<span className="sr-only">{badges.includes(badge) ? ' earned' : ' locked'}</span></span>)}</div>
-    </>}
+    {(livePlayers !== null || playerPlace != null) && <div className="leaderboard-summary">
+      {livePlayers !== null && <LivePlayers count={livePlayers} />}
+      {playerPlace != null && <p>{showGlobal ? 'Your place' : 'Latest run'} <strong>#{format(playerPlace)}</strong></p>}
+    </div>}
+    {rows.length > 0 ? <table className="leaderboard-table" aria-label={showGlobal ? 'Global scores' : 'Your runs'}>
+      <thead><tr><th scope="col">Place</th><th scope="col">{showGlobal ? 'Player' : 'Run'}</th><th scope="col">Score</th></tr></thead>
+      <tbody>{rows.map(row => (
+        <tr key={row.key} className={row.highlight ? 'rank-self' : undefined}>
+          <td><span className={row.rank === 1 ? 'rank-first mono' : 'mono'}>#{format(row.rank)}</span></td>
+          <td><span className="rank-name">{row.name}</span><small>{row.detail}</small></td>
+          <td><strong>{format(row.score)}</strong></td>
+        </tr>
+      ))}</tbody>
+    </table> : <p className="empty-board" role="status">{empty}</p>}
+    {!showGlobal && <section className="leaderboard-badges" aria-labelledby="leaderboard-badges">
+      <h3 id="leaderboard-badges">Badges</h3>
+      <div className="earned-badges">{badgeNames.map(badge => (
+        <span key={badge} className={badges.includes(badge) ? '' : 'unearned'}>
+          <Award size={15} aria-hidden="true" />{badge}<span className="sr-only">{badges.includes(badge) ? ' earned' : ' locked'}</span>
+        </span>
+      ))}</div>
+    </section>}
   </Dialog>
 }
 

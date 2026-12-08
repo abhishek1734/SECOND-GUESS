@@ -1,3 +1,6 @@
+import type { CategoryId } from '../data/categories'
+import type { Run } from '../store/game'
+
 export interface BoardEntry {
   rank: number
   name: string
@@ -9,8 +12,13 @@ export interface BoardEntry {
 export interface BoardStanding {
   leaders: BoardEntry[]
   currentRank: number | null
+  playerRank: number | null
   players: number
   playerName: string
+}
+
+export function localPlace(runs: Run[], category: CategoryId, score: number) {
+  return 1 + runs.filter(run => run.category === category && run.score > score).length
 }
 
 let deviceId: string | undefined
