@@ -6,6 +6,7 @@ import { Aperture, Settings2, Sun, Moon, Trophy, Volume2, VolumeX } from 'lucide
 import { categories, categoryById } from './data/categories'
 import { useGame } from './store/game'
 import { useGameEffects } from './hooks/useGameEffects'
+import { RunBackdrop } from './components/Art'
 import { Landing, type Challenge } from './components/Landing'
 import { Leaderboard, Settings, ShareSheet } from './components/Sheets'
 import { Countdown, Play } from './features/game/Play'
@@ -44,6 +45,7 @@ function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = light ? 'light' : 'dark'
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#f4f3ed' : '#141b15')
   }, [light])
 
   useEffect(() => {
@@ -82,13 +84,14 @@ function App() {
   const target = challenge?.category.id === category ? challenge.score : undefined
 
   return <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
-    <motion.div className={`app-shell ${phase !== 'landing' ? 'themed-run' : ''}`} style={{ '--accent': activeCategory.accent } as CSSProperties}
+    <motion.div className={`app-shell screen-${screen} ${screen !== 'landing' ? 'themed-run' : ''}`} style={{ '--accent': activeCategory.accent } as CSSProperties}
       animate={phase === 'wrong' && !reduced ? {
         x: [0, 0, -13, 11, -8, 6, -4, 2, 0], y: [0, 0, 6, -5, 3, -2, 2, 0, 0],
         rotate: [0, 0, -.75, .68, -.48, .35, -.18, .09, 0],
       } : { x: 0, y: 0, rotate: 0 }}
       transition={{ duration: phase === 'wrong' ? .55 : 0, times: [0, .11, .2, .29, .39, .51, .65, .8, 1] }}>
-      <header className="topbar">
+      {(screen === 'countdown' || screen === 'over') && <RunBackdrop />}
+      {screen !== 'countdown' && <header className="topbar">
         <div className="topbar-inner content-width">
           <button className="wordmark" aria-label="SECOND GUESS home" onClick={() => { sound('click', soundOn); state.home() }}>
             <span className="brand-icon"><Aperture size={20} strokeWidth={2.35} /></span><span>SECOND<span className="wordmark-gap"> </span>GUESS<span className="brand-dot">.</span></span>
@@ -100,7 +103,7 @@ function App() {
             <button className="icon-button settings-button" onClick={() => setSheet('settings')} aria-label="Settings" title="Settings"><Settings2 size={19} /></button>
           </div>
         </div>
-      </header>
+      </header>}
       <div className="sr-only" aria-live="assertive" aria-atomic="true">
         {phase === 'correct' ? `Correct. Plus ${state.delta} points.` : phase === 'wrong' ? (state.selected === null ? 'Time expired.' : 'Wrong answer.') + ` Correct answer: ${state.question.options[state.question.correctIndex]}.` : ''}
       </div>
@@ -112,10 +115,10 @@ function App() {
           {screen === 'landing' && <Landing reduced={reduced} challenge={challenge} leaderboard={() => setSheet('leaderboard')} />}
           {screen === 'countdown' && <Countdown count={countdown} category={activeCategory} reduced={reduced} />}
           {screen === 'play' && <Play category={activeCategory} progress={progress} seconds={seconds} reduced={reduced} challenge={target} onBack={state.home} />}
-          {screen === 'over' && <Results category={activeCategory} challenge={target} reduced={reduced} share={() => setSheet('share')} />}
+          {screen === 'over' && <Results category={activeCategory} challenge={target} reduced={reduced} share={() => setSheet('share')} leaderboard={() => setSheet('leaderboard')} />}
         </motion.main>
       </AnimatePresence>
-      <footer className="footer content-width"><span className="mono"><Aperture size={15} /> SECOND GUESS</span><span>Personal scores stay in this browser.</span></footer>
+      {screen === 'landing' && <footer className="footer content-width"><span className="mono"><Aperture size={15} /> SECOND GUESS</span><span>Personal scores stay in this browser.</span></footer>}
     </motion.div>
     {sheet === 'settings' && <Settings close={close} />}
     {sheet === 'leaderboard' && <Leaderboard close={close} initial={category} />}

@@ -84,7 +84,7 @@ const reset = {
 
 export const useGame = create<Game>()(persist((set, get) => ({
   ...reset, phase: 'landing', category: 'color', question: questions.color[0],
-  history: [], personalBests: {}, badges: [], kept: 0, sound: true, light: false, reduced: false,
+  history: [], personalBests: {}, badges: [], kept: 0, sound: true, light: true, reduced: false,
   start: (category, retry) => {
     if (category === 'chaos' && get().history.length === 0) return
     set({ ...reset, category, phase: 'countdown' })

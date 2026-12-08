@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useIsPresent, type MotionValue } from 'framer-motion'
-import { ArrowLeft, Check, Clock3, Flame, Lightbulb, Quote, Sparkles, Target, X } from 'lucide-react'
+import { ArrowLeft, Check, Clock3, Flame, Lightbulb, Quote, Target, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import type { Category } from '../../data/categories'
 import { Dialog } from '../../components/Dialog'
@@ -71,28 +71,29 @@ export function Play({ category, progress, seconds, reduced, challenge, onBack }
   }, [number])
   const isUrgent = seconds > 0 && seconds <= 3 && phase === 'play'
   const percent = question.fakeStatPercent
-  return <div className={`play game-width ${phase === 'wrong' ? 'lost' : ''}`}>
+  return <div className="play game-width">
     <div className="play-top">
       <button className="text-button" onClick={onBack}><ArrowLeft size={16} /> Categories</button>
-      <span className="category-chip"><i />{category.name}</span>
+      <span className="eyebrow category-eyebrow">{category.name}</span>
       <span className="best-label mono"><Target size={15} /> {challenge === undefined ? 'BEST' : 'BEAT'} {format(challenge ?? best)}</span>
     </div>
-    <div className="game-hud">
-      <div className="hud-value"><small>SCORE</small><motion.strong key={score} initial={{ opacity: .5, y: -5 }} animate={{ opacity: 1, y: 0 }} transition={spring}>{format(score)}</motion.strong></div>
-      <div className="hud-value hud-streak" style={{ '--streak-glow': Math.min(.68, streak / 15) } as React.CSSProperties}>
-        <small><Flame size={14} /> STREAK</small><motion.strong key={streak} initial={{ opacity: .5, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={spring}>{streak} <em>×{multiplier(streak)}</em></motion.strong>
+    <div className="play-status">
+      <div className="game-hud">
+        <div className="hud-value"><small>SCORE</small><motion.strong key={score} initial={{ opacity: .5, y: -5 }} animate={{ opacity: 1, y: 0 }} transition={spring}>{format(score)}</motion.strong></div>
+        <div className="hud-value hud-streak" style={{ '--streak-glow': Math.min(.68, streak / 15) } as React.CSSProperties}>
+          <small><Flame size={14} /> STREAK</small><motion.strong key={streak} initial={{ opacity: .5, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={spring}>{streak} <em>×{multiplier(streak)}</em></motion.strong>
+        </div>
+        <div className="hud-value"><small>QUESTION</small><strong>{ordinal(number)}</strong>
+        </div>
       </div>
-      <div className="hud-value hud-progress"><small>QUESTION {ordinal(number)}</small>
-        <div className="streak-dots" aria-hidden="true">{Array.from({ length: 10 }, (_, index) => <i key={index} className={index < Math.min(streak, 10) ? 'filled' : ''} />)}</div>
+      <div className="timer-row">
+        <div className="timer-track" role="meter" aria-label="Time remaining" aria-valuemin={0} aria-valuemax={Math.ceil(game.duration / 1000)} aria-valuenow={Math.min(seconds, Math.ceil(game.duration / 1000))}>
+          <motion.div className={`timer-bar ${isUrgent ? 'danger' : seconds <= 6 ? 'warning' : ''}`} style={{ scaleX: progress }}>
+            {isUrgent && <motion.i animate={{ opacity: [.1, .77, .1] }} transition={{ repeat: Infinity, duration: reduced ? 1.3 : .52 }} />}
+          </motion.div>
+        </div>
+        <span className={`timer-number mono ${isUrgent ? 'urgent' : ''}`}><Clock3 size={14} /> {ordinal(seconds)}s</span>
       </div>
-    </div>
-    <div className="timer-row">
-      <div className="timer-track" role="meter" aria-label="Time remaining" aria-valuemin={0} aria-valuemax={Math.ceil(game.duration / 1000)} aria-valuenow={Math.min(seconds, Math.ceil(game.duration / 1000))}>
-        <motion.div className={`timer-bar ${isUrgent ? 'danger' : seconds <= 6 ? 'warning' : ''}`} style={{ scaleX: progress }}>
-          {isUrgent && <motion.i animate={{ opacity: [.1, .77, .1] }} transition={{ repeat: Infinity, duration: reduced ? 1.3 : .52 }} />}
-        </motion.div>
-      </div>
-      <span className={`timer-number mono ${isUrgent ? 'urgent' : ''}`}><Clock3 size={14} /> {ordinal(seconds)}s</span>
     </div>
     <AnimatePresence mode="popLayout" initial={false}>
       <motion.div className="question-panel" key={number} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8, scale: .96 }}
@@ -126,11 +127,11 @@ export function Play({ category, progress, seconds, reduced, challenge, onBack }
 
 export function Countdown({ count, category, reduced }: { count: number; category: Category; reduced: boolean }) {
   return <div className="countdown game-width">
-    <div className="category-chip"><i /> {category.name}</div>
+    <p className="eyebrow category-eyebrow">{category.name}</p>
     <div className="count-orbit" aria-live="polite">
       <AnimatePresence mode="popLayout"><motion.strong key={count} initial={{ opacity: 0, scale: reduced ? 1 : .65 }} animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: reduced ? 1 : 1.18 }} transition={{ duration: .21, ease: enter }}>{count || 'GO'}</motion.strong></AnimatePresence>
     </div>
-    <p className="mono"><Sparkles size={15} /> TRUST YOUR FIRST INSTINCT.</p>
+    <p className="countdown-rule">One wrong answer ends the run. Use keys 1–4 to answer.</p>
   </div>
 }

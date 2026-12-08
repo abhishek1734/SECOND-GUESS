@@ -17,12 +17,22 @@ export function Art({ id }: { id: CategoryId }) {
 
 export function HeroArt({ reduced }: { reduced: boolean }) {
   return <div aria-hidden="true" className="hero-art">
-    <motion.div className="hero-target" animate={reduced ? {} : { y: [0, -9, 0], rotate: [-13, -7, -13] }} transition={{ repeat: Infinity, duration: 8, ease: 'easeInOut' }}>
-      <svg viewBox="0 0 170 170" fill="none" stroke="currentColor"><circle cx="85" cy="85" r="62" strokeDasharray="3 5"/><circle cx="85" cy="85" r="43"/><circle cx="85" cy="85" r="24"/><circle cx="85" cy="85" r="5" fill="currentColor"/><path d="M85 10v150M10 85h150" opacity=".5"/><path d="M14 30V16h14m114 0h14v14m0 110v14h-14m-114 0H14v-14" opacity=".65"/></svg>
-    </motion.div>
-    <motion.div className="hero-orbit" animate={reduced ? {} : { y: [0, 10, 0], rotate: [14, 20, 14] }} transition={{ repeat: Infinity, duration: 9, ease: 'easeInOut' }}>
-      <svg viewBox="0 0 170 170" fill="none" stroke="currentColor"><ellipse cx="85" cy="85" rx="66" ry="31"/><ellipse cx="85" cy="85" rx="66" ry="31" transform="rotate(60 85 85)"/><ellipse cx="85" cy="85" rx="66" ry="31" transform="rotate(120 85 85)"/><circle cx="85" cy="85" r="53" strokeDasharray="2 5" opacity=".6"/><circle cx="85" cy="85" r="5" fill="currentColor"/><circle cx="142" cy="70" r="4" fill="currentColor"/></svg>
-    </motion.div>
-    <span className="hero-plus one">+</span><span className="hero-plus two">+</span>
+    <div className="hero-art-grid" />
+    <div className="hero-art-orbit" />
+    <div className="hero-art-cross hero-art-cross-top" />
+    <div className="hero-art-cross hero-art-cross-bottom" />
+    <motion.div className="hero-art-disc" animate={reduced ? {} : { rotate: [-9, 3, -9], y: [3, -5, 3] }}
+      transition={{ repeat: Infinity, duration: 9, ease: 'easeInOut' }} />
+    <motion.div className="hero-art-lens" animate={reduced ? {} : { x: [0, -12, 0], y: [0, 8, 0] }}
+      transition={{ repeat: Infinity, duration: 8, ease: 'easeInOut' }} />
+  </div>
+}
+
+export function RunBackdrop() {
+  return <div className="run-backdrop" aria-hidden="true">
+    <span className="run-mark run-mark-cross" />
+    <span className="run-mark run-mark-grid" />
+    <span className="run-mark run-mark-square" />
+    <span className="run-mark run-mark-curve" />
   </div>
 }
