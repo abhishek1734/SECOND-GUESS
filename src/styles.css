@@ -155,7 +155,7 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 .countdown { display: grid; justify-items: center; text-align: center; gap: 18px; padding-block: 35px; }
 .count-orbit {
   display: grid; place-items: center; position: relative; width: clamp(150px, 38vw, 196px); aspect-ratio: 1;
-  background: var(--well); color: var(--yellow); border-radius: 23px; overflow: hidden;
+  color: var(--yellow); overflow: hidden;
 }
 .count-orbit strong { position: absolute; font: 700 clamp(71px, 17vw, 119px)/.95 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.07em; }
 .countdown-rule { color: var(--muted); font-size: 14px; }
