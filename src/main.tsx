@@ -2,7 +2,7 @@ import './styles.css'
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'framer-motion'
 import { Component, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Aperture, Settings2, Sun, Moon, Trophy, Volume2, VolumeX } from 'lucide-react'
+import { Settings2, Sun, Moon, Trophy, Volume2, VolumeX } from 'lucide-react'
 import { categories, categoryById } from './data/categories'
 import { useGame } from './store/game'
 import { useGameEffects } from './hooks/useGameEffects'
@@ -102,7 +102,7 @@ function App() {
       {screen !== 'countdown' && <header className="topbar">
         <div className="topbar-inner content-width">
           <button className="wordmark" aria-label="SECOND GUESS home" onClick={() => { sound('click', soundOn); state.home() }}>
-            <span className="brand-icon"><Aperture size={20} strokeWidth={2.35} /></span><span>SECOND<span className="wordmark-gap"> </span>GUESS<span className="brand-dot">.</span></span>
+            <img className="brand-icon" src="./favicon.svg" width={33} height={33} alt="" /><span>SECOND<span className="wordmark-gap"> </span>GUESS<span className="brand-dot">.</span></span>
           </button>
           <div className="top-actions">
             <button className="icon-button top-board" onClick={() => setSheet('leaderboard')} aria-label="Leaderboard" title="Leaderboard"><Trophy size={18} /></button>
@@ -132,7 +132,7 @@ function App() {
           {screen === 'over' && <Results category={activeCategory} challenge={target} reduced={reduced} share={() => setSheet('share')} leaderboard={() => setSheet('leaderboard')} />}
         </motion.main>
       </AnimatePresence>
-      {screen === 'categories' && <footer className="footer content-width"><span className="mono"><Aperture size={15} /> SECOND GUESS</span><span>Run history stays in this browser.</span></footer>}
+      {screen === 'categories' && <footer className="footer content-width"><span className="mono"><img src="./favicon.svg" width={16} height={16} alt="" /> SECOND GUESS</span><span>Run history stays in this browser.</span></footer>}
     </motion.div>
     {sheet === 'settings' && <Settings close={close} />}
     {(sheet === 'leaderboard' || sheet === 'live-board') && <Leaderboard close={close} initial={category} global={sheet === 'live-board'} />}

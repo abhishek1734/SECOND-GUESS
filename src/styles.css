@@ -87,7 +87,7 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 .topbar { border-bottom: 1px solid var(--line-faint); }
 .topbar-inner { min-height: 70px; display: flex; align-items: center; justify-content: space-between; }
 .wordmark { display: inline-flex; align-items: center; min-height: 44px; gap: 9px; font: 700 21px/1 var(--display); letter-spacing: -.06em; }
-.brand-icon { display: grid; place-items: center; width: 33px; height: 33px; border-radius: 9px; color: var(--button-ink); background: var(--accent-fill); }
+.brand-icon { display: block; flex: none; width: 33px; height: 33px; }
 .brand-dot { color: var(--accent-ink); }
 .wordmark-gap { letter-spacing: -.03em; }
 .top-actions { display: flex; align-items: center; gap: 4px; }
@@ -115,7 +115,6 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 }
 .screen-landing .main-view { display: grid; align-items: center; }
 .screen-landing .topbar { border-color: #f8f7f012; }
-.screen-landing .brand-icon { color: var(--arcade-night); background: var(--arcade-yellow); }
 .screen-landing .brand-dot { color: var(--arcade-yellow); }
 .screen-landing .icon-button { color: var(--title-muted); }
 .screen-landing .icon-button:hover { color: var(--title-ink); background: #f8f7f012; border-color: #f8f7f025; }
@@ -126,8 +125,7 @@ h1, h2, h3, p, dl, dd { margin: 0; }
   text-align: center;
   padding-block: clamp(58px, 11vh, 115px);
 }
-.title-brand { color: var(--arcade-yellow); font: 800 23px/1 var(--display); letter-spacing: -.04em; }
-.title-eyebrow { margin: 11px 0 17px; color: var(--title-muted); font: 650 10px/1.3 var(--mono); letter-spacing: .15em; }
+.title-eyebrow { margin: 0 0 17px; color: var(--title-muted); font: 650 10px/1.3 var(--mono); letter-spacing: .15em; }
 .title-screen h1 {
   display: grid;
   justify-items: center;
@@ -415,7 +413,6 @@ kbd { font-size: .84em; padding: 2px 4px; border: 1px solid currentColor; border
   .top-board { display: none; }
   .wordmark { font-size: 19px; }
   .brand-icon { width: 29px; height: 29px; }
-  .brand-icon svg { width: 18px; }
   .category-card { padding: 12px; gap: 8px; border-radius: 13px; }
   .card-art-field { width: 37px; height: 37px; border-radius: 9px; }
   .category-art { width: 26px; }

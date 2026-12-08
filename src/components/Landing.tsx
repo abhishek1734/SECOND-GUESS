@@ -43,7 +43,6 @@ export function Landing({ challenge, leaderboard }: { challenge?: Challenge; lea
   const high = Math.max(0, ...Object.values(bests))
 
   return <section className="title-screen content-width" aria-labelledby="home-title">
-    <p className="title-brand">doubtly.</p>
     <p className="title-eyebrow">THE DESIGNER'S PLAYGROUND</p>
     <h1 id="home-title">Think you're a <span>good designer?</span></h1>
     <p className="title-description">Test your design knowledge, challenge your visual instincts and see how far you can go without making a mistake.</p>
