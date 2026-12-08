@@ -2,6 +2,8 @@
 
 A sudden-death browser game for designers. Pick a category, beat the clock, and see how long you can trust your instincts. One wrong answer ends the run.
 
+[Play SECOND GUESS](https://playsecondguess.vercel.app/) · [Design documentation](DESIGN.md)
+
 ## Play locally
 
 Use Node.js 22 or later.
