@@ -74,6 +74,7 @@ interface Game {
   home: () => void
   chooseCategory: () => void
   toggle: (setting: 'sound' | 'music' | 'reduced') => void
+  toggleAudio: () => void
 }
 
 const reset = {
@@ -199,6 +200,10 @@ export const useGame = create<Game>()(persist((set, get) => ({
   home: () => { if (get().phase === 'wrong') get().finish(); set({ phase: 'landing' }) },
   chooseCategory: () => set({ phase: 'categories' }),
   toggle: setting => set({ [setting]: !get()[setting] }),
+  toggleAudio: () => set(({ music, sound }) => {
+    const enabled = !music && !sound
+    return { music: enabled, sound: enabled }
+  }),
 }), {
   name: 'second-guess-v1',
   storage: createJSONStorage(() => ({

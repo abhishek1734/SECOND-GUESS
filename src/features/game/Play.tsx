@@ -3,6 +3,7 @@ import { ArrowLeft, Check, Clock3, Flame, Lightbulb, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import type { Category } from '../../data/categories'
 import { Dialog } from '../../components/Dialog'
+import { SoundToggle } from '../../components/SoundToggle'
 import { useDoubtHover } from '../../hooks/useGameEffects'
 import { enter, exit, format, spring } from '../../lib/motion'
 import { sound } from '../../lib/audio'
@@ -69,7 +70,7 @@ export function Play({ category, progress, seconds, reduced, challenge, onBack, 
     const target = heading.current
     if (!target) return
     target.focus({ preventScroll: true })
-    if (target.getBoundingClientRect().top < 0) target.scrollIntoView({ block: 'nearest' })
+    if (target.getBoundingClientRect().top < 0) window.scrollTo({ top: 0, behavior: 'instant' })
   }, [number])
   const isUrgent = seconds > 0 && seconds <= 3 && phase === 'play'
   const leader = board?.leaders[0]
@@ -77,7 +78,10 @@ export function Play({ category, progress, seconds, reduced, challenge, onBack, 
     <div className="play-top">
       <button className="text-button" onClick={onBack}><ArrowLeft size={16} /> Categories</button>
       <span className="eyebrow category-eyebrow">{category.name}</span>
-      <Scoreboard board={board} rank={rank} localRank={localRank} open={openScoreboard} />
+      <div className="play-actions">
+        <Scoreboard board={board} rank={rank} localRank={localRank} open={openScoreboard} />
+        <SoundToggle />
+      </div>
     </div>
     <div className="play-status">
       <div className="game-hud">

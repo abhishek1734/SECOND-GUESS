@@ -11,6 +11,6 @@ export function Scoreboard({ board, rank, localRank, open }: {
   const displayedRank = board ? rank : localRank
   const place = displayedRank === null ? 'Unranked this run' : `${board ? 'Global' : 'Local'} rank #${format(displayedRank)} this run`
   return <button className="text-button game-scoreboard" type="button" onClick={open} aria-label="Open scoreboard" aria-description={place} title={place}>
-    <span>{displayedRank === null ? 'Scores' : `#${format(displayedRank)}`}</span><Trophy size={15} aria-hidden="true" />
+    <span className={displayedRank === null ? 'scoreboard-label' : undefined}>{displayedRank === null ? 'Scores' : `#${format(displayedRank)}`}</span><Trophy size={15} aria-hidden="true" />
   </button>
 }

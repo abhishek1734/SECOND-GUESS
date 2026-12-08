@@ -2,7 +2,7 @@ import './styles.css'
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'framer-motion'
 import { Component, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Settings2, Trophy, Volume2, VolumeX } from 'lucide-react'
+import { Settings2, Trophy } from 'lucide-react'
 import { categories, categoryById } from './data/categories'
 import { useGame } from './store/game'
 import { useBackgroundMusic } from './hooks/useBackgroundMusic'
@@ -12,6 +12,7 @@ import { useScoreboard } from './hooks/useScoreboard'
 import { RunBackdrop } from './components/Art'
 import { CategorySelect, Landing, type Challenge } from './components/Landing'
 import { Leaderboard, Settings, ShareSheet } from './components/Sheets'
+import { SoundToggle } from './components/SoundToggle'
 import { Countdown, Play } from './features/game/Play'
 import { Results } from './features/game/Results'
 import { sound } from './lib/audio'
@@ -110,10 +111,6 @@ function App() {
     return () => window.removeEventListener('keydown', keydown)
   }, [sheet])
 
-  const toggleSound = () => {
-    state.toggle('sound')
-    sound('click', useGame.getState().sound)
-  }
   const close = () => setSheet(null)
   const target = challenge?.category.id === category ? challenge.score : undefined
 
@@ -134,7 +131,7 @@ function App() {
             <button className="icon-button top-board" onClick={() => setSheet(live.board ? 'live-board' : 'leaderboard')} aria-label="Leaderboard" aria-description={place} title={place}>
               <span className="top-board-rank mono">{rank === null ? '—' : `#${format(rank)}`}</span><Trophy size={18} />
             </button>
-            <button className="icon-button" onClick={toggleSound} aria-label="Sound effects" aria-pressed={soundOn} title={soundOn ? 'Mute sound effects' : 'Unmute sound effects'}>{soundOn ? <Volume2 size={19} /> : <VolumeX size={19} />}</button>
+            <SoundToggle />
             <button className="icon-button settings-button" onClick={() => setSheet('settings')} aria-label="Settings" title="Settings"><Settings2 size={19} /></button>
           </div>
         </div>

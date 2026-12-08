@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Press **Prove it** and choose a category to begin. Press **1–4** to answer, **Enter** or **Space** to activate focused controls, **R** to retry, and **Escape** to leave a run or close a menu. Background music starts after the first interaction. Settings include separate toggles for music, sound effects, and reduced motion. Finish a run to unlock Chaos Mode.
+Press **Prove it** and choose a category to begin. Press **1–4** to answer, **Enter** or **Space** to activate focused controls, **R** to retry, and **Escape** to leave a run or close a menu. Background music starts on load where autoplay is allowed, or after the first interaction if the browser blocks it. The speaker button controls music and effects together. Settings also offer separate controls and a reduced-motion toggle. Finish a run to unlock Chaos Mode.
 
 The game stores personal bests, recent runs, and badges in the current browser. The percentages displayed during a run are fictional and part of the game. Share a score as text or a PNG, or copy a challenge that preselects a category and a score to beat.
 

@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useGame } from '../store/game'
+import { setEffectsEnabled } from '../lib/audio'
 
 const soundtrack = new URL('../assets/soundtrack.mp3', import.meta.url).href
 
@@ -14,7 +15,7 @@ export function useBackgroundMusic() {
         audio.loop = true
         audio.volume = .55
       }
-      // Try again on the next click if the browser still requires user activation.
+      // An autoplay rejection leaves playback available on the next user gesture.
       if (audio.paused) void audio.play().catch(() => {})
     }
 
@@ -24,13 +25,20 @@ export function useBackgroundMusic() {
     }
 
     const unsubscribe = useGame.subscribe((current, previous) => {
-      if (previous.music && !current.music) audio?.pause()
+      if (current.sound !== previous.sound) setEffectsEnabled(current.sound)
+      if (current.music !== previous.music) {
+        if (current.music) play()
+        else audio?.pause()
+      }
     })
 
     window.addEventListener('click', play)
+    window.addEventListener('keydown', play)
     document.addEventListener('visibilitychange', updateVisibility)
+    play()
     return () => {
       window.removeEventListener('click', play)
+      window.removeEventListener('keydown', play)
       document.removeEventListener('visibilitychange', updateVisibility)
       unsubscribe()
       audio?.pause()
