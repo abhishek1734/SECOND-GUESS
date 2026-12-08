@@ -29,6 +29,10 @@ export function useGameEffects() {
       }, 2000)
       return () => clearTimeout(timeout)
     }
+    if (phase === 'over' && useGame.getState().result?.record) {
+      sound('record', audioEnabled())
+      return
+    }
     if (phase !== 'correct' && phase !== 'wrong') return
     sound(phase, audioEnabled())
     if (phase === 'wrong') navigator.vibrate?.([35, 20, 55])

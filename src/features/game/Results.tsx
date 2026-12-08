@@ -6,6 +6,28 @@ import { enter, format, spring } from '../../lib/motion'
 import { sound } from '../../lib/audio'
 import { useGame } from '../../store/game'
 
+const recordPieces = Array.from({ length: 30 }, (_, index) => {
+  const angle = index * 2.39996
+  const distance = .46 + (index % 9) / 15
+  const x = Math.cos(angle) * 210 * distance
+  const y = Math.sin(angle) * 120 * distance - 34
+  return { index, x, y, rotation: 130 + index * 27, delay: (index % 5) * .024 }
+})
+
+function RecordBurst() {
+  const [finished, setFinished] = useState(false)
+  if (finished) return null
+  return <div className="record-burst" aria-hidden="true">
+    <motion.i className="record-ripple" initial={{ scale: .2, opacity: .75 }}
+      animate={{ scale: 1.45, opacity: 0 }} transition={{ duration: .75, ease: enter }} />
+    {recordPieces.map(({ index, x, y, rotation, delay }) => <motion.i key={index} className="record-piece"
+      initial={{ x: 0, y: 0, rotate: 0, scale: .3, opacity: 0 }}
+      animate={{ x: [0, x * .78, x], y: [0, y, y + 71], rotate: rotation, scale: [.3, 1, .6], opacity: [0, 1, 1, 0] }}
+      transition={{ duration: 1.05, delay, ease: 'easeOut' }}
+      onAnimationComplete={index === 4 ? () => setFinished(true) : undefined} />)}
+  </div>
+}
+
 export function Results({ category, reduced, share, leaderboard, challenge }: {
   category: Category
   reduced: boolean
@@ -42,12 +64,18 @@ export function Results({ category, reduced, share, leaderboard, challenge }: {
       <h1 ref={heading} tabIndex={-1}>{selected === null ? 'Time’s up.' : 'Second-guessed.'}</h1>
     </header>
     <div className="score-card">
+      {result.record && !reduced && <RecordBurst />}
       <div className="score-value">
         <span className="sr-only">Final score: {format(result.score)}</span>
         <strong className="final-score" aria-hidden="true">{format(roll)}</strong>
-        {result.record && <motion.span className="record" initial={{ opacity: 0, scale: reduced ? 1 : .85 }}
-          animate={{ opacity: 1, scale: 1 }} transition={spring}>New record</motion.span>}
+        {result.record && <motion.span className="record" initial={reduced ? false : { opacity: 0, scale: .72 }}
+          animate={{ opacity: 1, scale: 1 }} transition={spring}>
+          <Trophy size={14} aria-hidden="true" /> {result.previousBest === 0 ? 'First record' : 'New record'}
+        </motion.span>}
       </div>
+      {result.record && result.previousBest > 0 && <p className="record-improvement">
+        <strong>+{format(result.score - result.previousBest)}</strong> over your previous best
+      </p>}
       {!result.record && result.previousBest > 0 && <p>Personal best <strong>{format(result.previousBest)}</strong>
         {result.previousBest > result.score && <> · {format(result.previousBest - result.score)} points to go</>}</p>}
       {challenge !== undefined && <p className="challenge-result">{result.score > challenge ? 'Challenge beaten.' : `Challenge target: beat ${format(challenge)}.`}</p>}

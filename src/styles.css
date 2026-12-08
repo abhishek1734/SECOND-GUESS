@@ -295,12 +295,20 @@ kbd { font-size: .84em; padding: 2px 4px; border: 1px solid currentColor; border
 
 .results { padding-block: 43px 52px; }
 .result-heading h1 { font: 700 clamp(39px, 7.2vw, 65px)/1.04 var(--display); letter-spacing: -.068em; margin-top: 8px; }
-.score-card { margin: 17px 0 19px; }
+.score-card { position: relative; isolation: isolate; margin: 17px 0 19px; }
 .score-value { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
 .final-score { color: var(--text); font: 700 clamp(66px, 11vw, 107px)/.99 var(--display); letter-spacing: -.065em; font-variant-numeric: tabular-nums; }
-.record { display: inline-flex; padding: 6px 11px; border-radius: 99px; color: var(--button-ink); background: var(--accent-fill); font-size: 11px; font-weight: 800; text-transform: uppercase; rotate: -4deg; }
+.record { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 99px; color: var(--button-ink); background: var(--accent-fill); font-size: 11px; font-weight: 800; text-transform: uppercase; rotate: -4deg; }
+.record-burst { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.record-piece, .record-ripple { position: absolute; top: 35px; left: min(112px, 28%); }
+.record-piece { width: 8px; height: 12px; border-radius: 2px; background: var(--accent-fill); }
+.record-piece:nth-of-type(3n) { background: #dc9b43; border-radius: 50%; }
+.record-piece:nth-of-type(3n + 1) { background: #88bd6e; width: 6px; height: 15px; }
+.record-piece:nth-of-type(5n) { background: var(--active-ink); width: 6px; height: 6px; }
+.record-ripple { width: 122px; height: 122px; margin: -56px; border: 1px solid var(--accent-ink); border-radius: 50%; }
 .score-card p { color: var(--muted); font-size: 13px; margin-top: 8px; }
 .score-card p strong { color: var(--text); }
+.score-card .record-improvement strong { color: var(--accent-ink); }
 .score-card .challenge-result { color: var(--active-ink); }
 .result-actions { display: grid; grid-template-columns: 1.5fr auto auto; gap: 10px; margin-bottom: 27px; }
 .result-actions button { min-height: 53px; padding-inline: clamp(12px, 2.3vw, 25px); }

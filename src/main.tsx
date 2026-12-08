@@ -107,6 +107,10 @@ function App() {
       <div className="sr-only" aria-live="assertive" aria-atomic="true">
         {phase === 'correct' ? `Correct. Plus ${state.delta} points.` : phase === 'wrong' ? (state.selected === null ? 'Time expired.' : 'Wrong answer.') + ` Correct answer: ${state.question.options[state.question.correctIndex]}.` : ''}
       </div>
+      <div className="sr-only" role="status">
+        {phase === 'over' && result?.record &&
+          `${result.previousBest === 0 ? 'First personal record' : 'New personal record'} in ${activeCategory.name}: ${result.score.toLocaleString()} points.`}
+      </div>
       <AnimatePresence>{phase === 'wrong' && <motion.div key="impact" aria-hidden="true" className={`impact ${reduced ? 'flash-only' : ''}`}
         initial={{ opacity: 0 }} animate={{ opacity: [0, 1, .12] }} exit={{ opacity: 0 }} transition={{ delay: .06, duration: .56 }} />}</AnimatePresence>
       <AnimatePresence mode="wait" initial={false}>
