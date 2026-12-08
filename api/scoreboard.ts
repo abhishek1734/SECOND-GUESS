@@ -1,10 +1,13 @@
 import { createHash } from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import postgres from 'postgres'
-import { categories } from '../src/data/categories'
+import type { CategoryId } from '../src/data/categories'
 import type { BoardStanding } from '../src/lib/scoreboard'
 
 type ScoreRequest = IncomingMessage & { body?: unknown }
+const categories = {
+  color: true, design: true, psychology: true, ux: true, ui: true, motion: true, chaos: true,
+} satisfies Record<CategoryId, true>
 const connection = process.env.DATABASE_URL || process.env.POSTGRES_URL
 const sql = connection ? postgres(connection, { max: 2, idle_timeout: 15, connect_timeout: 5, prepare: false }) : undefined
 let schemaReady: Promise<void> | undefined
@@ -77,7 +80,7 @@ export default async function handler(req: ScoreRequest, res: ServerResponse) {
     if (!body || typeof body !== 'object') { json(res, 400, { error: 'body' }); return }
     ;({ category, score, correct } = body as Record<string, unknown>)
   }
-  if (!categories.some(item => item.id === category) || typeof category !== 'string' || !points(score)) {
+  if (typeof category !== 'string' || !Object.hasOwn(categories, category) || !points(score)) {
     json(res, 400, { error: 'score or category' })
     return
   }
