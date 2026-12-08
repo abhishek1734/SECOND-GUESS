@@ -35,7 +35,7 @@ export function Results({ category, reduced, share, leaderboard, challenge }: {
   leaderboard: () => void
   challenge?: number
 }) {
-  const { result, question, selected, start, home, sound: soundOn } = useGame()
+  const { result, question, selected, start, chooseCategory, sound: soundOn } = useGame()
   const heading = useRef<HTMLHeadingElement>(null)
   const [roll, setRoll] = useState(0)
 
@@ -84,7 +84,7 @@ export function Results({ category, reduced, share, leaderboard, challenge }: {
       <motion.button className="primary-button" whileTap={reduced ? {} : { scale: .98 }} transition={spring}
         onClick={() => { sound('click', soundOn); start(category.id, true) }}><RotateCcw size={18} /> Retry <kbd>R</kbd></motion.button>
       <button className="quiet-button" onClick={share}><Share2 size={17} /> Share score</button>
-      <button className="quiet-button" onClick={home}><Grid2X2 size={17} /> Change category</button>
+      <button className="quiet-button" onClick={chooseCategory}><Grid2X2 size={17} /> Change category</button>
     </div>
     <section className="why-card" aria-labelledby="why-heading">
       <h2 className="eyebrow category-eyebrow" id="why-heading"><BookOpen size={15} /> Why</h2>

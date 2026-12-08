@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion'
 import type { CategoryId } from '../data/categories'
 
 const drawings = {
@@ -13,19 +12,6 @@ const drawings = {
 
 export function Art({ id }: { id: CategoryId }) {
   return <svg className="category-art" viewBox="0 0 82 76" fill="none" stroke="currentColor" strokeWidth="1.55" aria-hidden="true">{drawings[id]}</svg>
-}
-
-export function HeroArt({ reduced }: { reduced: boolean }) {
-  return <div aria-hidden="true" className="hero-art">
-    <div className="hero-art-grid" />
-    <div className="hero-art-orbit" />
-    <div className="hero-art-cross hero-art-cross-top" />
-    <div className="hero-art-cross hero-art-cross-bottom" />
-    <motion.div className="hero-art-disc" animate={reduced ? {} : { rotate: [-9, 3, -9], y: [3, -5, 3] }}
-      transition={{ repeat: Infinity, duration: 9, ease: 'easeInOut' }} />
-    <motion.div className="hero-art-lens" animate={reduced ? {} : { x: [0, -12, 0], y: [0, 8, 0] }}
-      transition={{ repeat: Infinity, duration: 8, ease: 'easeInOut' }} />
-  </div>
 }
 
 export function RunBackdrop() {

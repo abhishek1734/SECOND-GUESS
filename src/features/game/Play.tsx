@@ -145,6 +145,6 @@ export function Countdown({ count, category, reduced }: { count: number; categor
       <AnimatePresence mode="popLayout"><motion.strong key={count} initial={{ opacity: 0, scale: reduced ? 1 : .65 }} animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: reduced ? 1 : 1.18 }} transition={{ duration: .21, ease: enter }}>{count || 'GO'}</motion.strong></AnimatePresence>
     </div>
-    <p className="countdown-rule">One wrong answer ends the run. Use keys 1–4 to answer.</p>
+    <p className="countdown-rule">Pick an answer before the timer runs out.</p>
   </div>
 }

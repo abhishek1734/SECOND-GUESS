@@ -8,7 +8,7 @@ import { useGame } from './store/game'
 import { useGameEffects } from './hooks/useGameEffects'
 import { useScoreboard } from './hooks/useScoreboard'
 import { RunBackdrop } from './components/Art'
-import { Landing, type Challenge } from './components/Landing'
+import { CategorySelect, Landing, type Challenge } from './components/Landing'
 import { Leaderboard, Settings, ShareSheet } from './components/Sheets'
 import { Countdown, Play } from './features/game/Play'
 import { Results } from './features/game/Results'
@@ -47,8 +47,12 @@ function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = light ? 'light' : 'dark'
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#f4f3ed' : '#141b15')
   }, [light])
+  useEffect(() => {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute(
+      'content', screen === 'landing' ? '#0b0c13' : light ? '#f4f3ed' : '#141b15',
+    )
+  }, [screen, light])
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -71,7 +75,9 @@ function App() {
         sound('click', game.sound)
         game.start(game.category, true)
       } else if (event.key === 'Escape' && !['landing', 'doubt', 'wrong'].includes(game.phase)) {
-        game.home()
+        event.preventDefault()
+        if (game.phase === 'categories') game.home()
+        else game.chooseCategory()
       }
     }
     window.addEventListener('keydown', keydown)
@@ -86,7 +92,7 @@ function App() {
   const target = challenge?.category.id === category ? challenge.score : undefined
 
   return <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
-    <motion.div className={`app-shell screen-${screen} ${screen !== 'landing' ? 'themed-run' : ''}`} style={{ '--accent': activeCategory.accent } as CSSProperties}
+    <motion.div className={`app-shell screen-${screen} ${screen !== 'landing' && screen !== 'categories' ? 'themed-run' : ''}`} style={{ '--accent': activeCategory.accent } as CSSProperties}
       animate={phase === 'wrong' && !reduced ? {
         x: [0, 0, -13, 11, -8, 6, -4, 2, 0], y: [0, 0, 6, -5, 3, -2, 2, 0, 0],
         rotate: [0, 0, -.75, .68, -.48, .35, -.18, .09, 0],
@@ -118,14 +124,15 @@ function App() {
       <AnimatePresence mode="wait" initial={false}>
         <motion.main key={screen} className="main-view" initial={{ opacity: 0, y: reduced ? 0 : 9 }} animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: reduced ? 0 : -6 }} transition={{ duration: .17, ease: enter }}>
-          {screen === 'landing' && <Landing reduced={reduced} challenge={challenge} leaderboard={() => setSheet('leaderboard')} />}
+          {screen === 'landing' && <Landing challenge={challenge} leaderboard={() => setSheet('leaderboard')} />}
+          {screen === 'categories' && <CategorySelect reduced={reduced} challenge={challenge} leaderboard={() => setSheet('leaderboard')} />}
           {screen === 'countdown' && <Countdown count={countdown} category={activeCategory} reduced={reduced} />}
-          {screen === 'play' && <Play category={activeCategory} progress={progress} seconds={seconds} reduced={reduced} challenge={target} onBack={state.home}
+          {screen === 'play' && <Play category={activeCategory} progress={progress} seconds={seconds} reduced={reduced} challenge={target} onBack={state.chooseCategory}
             board={live.board} rank={live.rank} openScoreboard={() => setSheet(live.board ? 'live-board' : 'leaderboard')} />}
           {screen === 'over' && <Results category={activeCategory} challenge={target} reduced={reduced} share={() => setSheet('share')} leaderboard={() => setSheet('leaderboard')} />}
         </motion.main>
       </AnimatePresence>
-      {screen === 'landing' && <footer className="footer content-width"><span className="mono"><Aperture size={15} /> SECOND GUESS</span><span>Run history stays in this browser.</span></footer>}
+      {screen === 'categories' && <footer className="footer content-width"><span className="mono"><Aperture size={15} /> SECOND GUESS</span><span>Run history stays in this browser.</span></footer>}
     </motion.div>
     {sheet === 'settings' && <Settings close={close} />}
     {(sheet === 'leaderboard' || sheet === 'live-board') && <Leaderboard close={close} initial={category} global={sheet === 'live-board'} />}

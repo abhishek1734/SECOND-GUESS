@@ -1,11 +1,11 @@
-import { ArrowDown, ArrowUpRight, Flame, LockKeyhole, Trophy } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Flame, LockKeyhole, Play, Trophy } from 'lucide-react'
 import { motion } from 'framer-motion'
-import type { CSSProperties } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import { categories, type Category } from '../data/categories'
 import { useGame } from '../store/game'
 import { enter, format } from '../lib/motion'
 import { sound } from '../lib/audio'
-import { Art, HeroArt } from './Art'
+import { Art } from './Art'
 
 export interface Challenge { category: Category; score: number }
 
@@ -38,21 +38,48 @@ function CategoryCard({ category, index, reduced, challenge }: { category: Categ
   </motion.button>
 }
 
-export function Landing({ reduced, challenge, leaderboard }: { reduced: boolean; challenge?: Challenge; leaderboard: () => void }) {
-  const hasPlayed = useGame(state => state.history.length > 0)
+export function Landing({ challenge, leaderboard }: { challenge?: Challenge; leaderboard: () => void }) {
   const bests = useGame(state => state.personalBests)
   const high = Math.max(0, ...Object.values(bests))
 
-  return <div className="landing content-width">
-    <section className="hero" aria-labelledby="home-title">
-      <div className="hero-copy">
-        <p className="eyebrow">The design instinct game</p>
-        <h1 id="home-title">Trust your<br /> first instinct<span>.</span></h1>
-        <p className="hero-description">A fast design quiz with a catch.<br className="hero-break" /> One wrong answer ends your run.</p>
-        <a href="#categories" className="primary-button">Choose a category <ArrowDown size={17} /></a>
-      </div>
-      <HeroArt reduced={reduced} />
-    </section>
+  return <section className="title-screen content-width" aria-labelledby="home-title">
+    <h1 id="home-title">Second <span>Guess<span className="title-period">.</span></span></h1>
+    <p className="title-description">A design quiz where one wrong answer ends your run.</p>
+    {challenge && <p className="title-challenge">Beat {format(challenge.score)} in {challenge.category.name}</p>}
+    <button className="title-start" type="button" onClick={() => {
+      const game = useGame.getState()
+      sound('click', game.sound)
+      game.chooseCategory()
+    }}><Play size={20} fill="currentColor" aria-hidden="true" /> Start</button>
+    <button className="title-scores" type="button" onClick={leaderboard} aria-label="Leaderboard">
+      <Trophy size={15} aria-hidden="true" />
+      {high > 0 ? <>Your best <strong>{format(high)}</strong></> : 'Leaderboard'}
+    </button>
+  </section>
+}
+
+export function CategorySelect({ reduced, challenge, leaderboard }: {
+  reduced: boolean
+  challenge?: Challenge
+  leaderboard: () => void
+}) {
+  const hasPlayed = useGame(state => state.history.length > 0)
+  const heading = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true })
+  }, [])
+
+  return <div className="category-select content-width">
+    <div className="category-toolbar">
+      <button className="text-button category-back" type="button" onClick={() => useGame.getState().home()}>
+        <ArrowLeft size={17} /> Title screen
+      </button>
+      <button className="quiet-button" type="button" onClick={leaderboard}><Trophy size={16} /> Scores</button>
+    </div>
+    <header className="category-heading">
+      <h1 ref={heading} id="categories" tabIndex={-1}>Choose a category<span>.</span></h1>
+      <p>Your countdown starts as soon as you choose.</p>
+    </header>
 
     {challenge && <aside className="challenge">
       <Flame size={19} />
@@ -62,12 +89,6 @@ export function Landing({ reduced, challenge, leaderboard }: { reduced: boolean;
     </aside>}
 
     <section className="category-section" aria-labelledby="categories">
-      <div className="section-heading">
-        <h2 id="categories" tabIndex={-1}>Choose your category</h2>
-        <button type="button" className="quiet-button home-scores" onClick={leaderboard}>
-          <Trophy size={16} /> {hasPlayed ? `Best: ${format(high)}` : 'Your scores'}
-        </button>
-      </div>
       <div className="category-grid">
         {categories.map((category, index) => <CategoryCard key={category.id} {...{ category, index, reduced, challenge }} />)}
       </div>

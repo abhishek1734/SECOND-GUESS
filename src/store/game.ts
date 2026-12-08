@@ -5,7 +5,7 @@ import { questions, type Question } from '../data/questions'
 
 export const badgeNames = ['First Blood', '10 Streak', 'Unshakeable', 'Speed Demon', 'Chaos Survivor'] as const
 type Badge = typeof badgeNames[number]
-type Phase = 'landing' | 'countdown' | 'play' | 'doubt' | 'correct' | 'wrong' | 'over'
+type Phase = 'landing' | 'categories' | 'countdown' | 'play' | 'doubt' | 'correct' | 'wrong' | 'over'
 export interface Run {
   category: CategoryId
   score: number
@@ -72,6 +72,7 @@ interface Game {
   reshuffle: () => void
   finish: () => void
   home: () => void
+  chooseCategory: () => void
   toggle: (setting: 'sound' | 'light' | 'reduced') => void
 }
 
@@ -196,6 +197,7 @@ export const useGame = create<Game>()(persist((set, get) => ({
       personalBests: { ...game.personalBests, [game.category]: Math.max(game.score, previousBest) } })
   },
   home: () => { if (get().phase === 'wrong') get().finish(); set({ phase: 'landing' }) },
+  chooseCategory: () => set({ phase: 'categories' }),
   toggle: setting => set({ [setting]: !get()[setting] }),
 }), {
   name: 'second-guess-v1',
