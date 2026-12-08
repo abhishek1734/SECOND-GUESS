@@ -76,7 +76,9 @@ export function Play({ category, progress, seconds, reduced, challenge, onBack, 
   const leader = board?.leaders[0]
   return <div className="play game-width">
     <div className="play-top">
-      <button className="text-button" onClick={onBack}><ArrowLeft size={16} /> Categories</button>
+      <button className="text-button play-back" onClick={onBack} aria-label="Categories">
+        <ArrowLeft size={16} aria-hidden="true" /> <span>Categories</span>
+      </button>
       <span className="eyebrow category-eyebrow">{category.name}</span>
       <div className="play-actions">
         <Scoreboard board={board} rank={rank} localRank={localRank} open={openScoreboard} />
@@ -86,7 +88,7 @@ export function Play({ category, progress, seconds, reduced, challenge, onBack, 
     <div className="play-status">
       <div className="game-hud">
         <span><strong>{format(score)}</strong> pts</span>
-        <span className="hud-streak"><Flame size={14} aria-hidden="true" /> <strong>{streak}</strong> streak{multiplier(streak) > 1 && <em>×{multiplier(streak)}</em>}</span>
+        <span className={streak ? 'hud-streak' : 'hud-streak hud-streak-empty'}><Flame size={14} aria-hidden="true" /> <strong>{streak}</strong> streak{multiplier(streak) > 1 && <em>×{multiplier(streak)}</em>}</span>
         {challenge !== undefined && <span className="hud-target">Beat {format(challenge)}</span>}
         {leader && <span className="hud-leader">Leader · {leader.self ? 'You' : leader.name} <strong>{format(leader.score)}</strong></span>}
       </div>
@@ -134,12 +136,12 @@ export function Countdown({ count, category, reduced }: { count: number; categor
     <p className="eyebrow category-eyebrow">{category.name}</p>
     <div className="sr-only" role="status">{label}</div>
     <div className="count-orbit" aria-hidden="true">
-      <AnimatePresence>
+      <AnimatePresence mode="popLayout">
         <motion.strong key={count}
-          initial={{ opacity: 0, y: reduced ? 0 : 16, scale: reduced ? 1 : .96 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: reduced ? .1 : count ? .28 : .18, ease: enter }}
-          exit={{ opacity: 0, y: reduced ? 0 : -14, transition: { duration: .14, ease: 'easeIn' } }}
+          initial={{ opacity: 0, scale: reduced ? 1 : .65 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: reduced ? 1 : 1.18 }}
+          transition={{ duration: .21, ease: enter }}
         >{label}</motion.strong>
       </AnimatePresence>
     </div>

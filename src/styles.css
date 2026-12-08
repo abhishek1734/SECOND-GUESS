@@ -398,17 +398,23 @@ kbd { font-size: .84em; padding: 2px 4px; border: 1px solid currentColor; border
   .app-shell { min-height: 100dvh; }
   .screen-play .main-view { display: flex; }
   .play { width: 100%; padding: 10px clamp(12px, 3.75vw, 24px) 26px; }
-  .play-top { grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; margin-bottom: 4px; }
+  .play-top { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px; margin-bottom: 10px; }
   .play-top .text-button { font-size: 14px; gap: 5px; }
-  .play-top .category-eyebrow { font-size: 12px; letter-spacing: .06em; line-height: 1.25; }
+  .play-top .play-back { width: 44px; justify-content: flex-start; }
+  .play-back span, .play-top .scoreboard-label { display: none; }
+  .play-top .category-eyebrow { font-size: 12px; letter-spacing: .06em; line-height: 1.25; text-align: left; }
   .play-actions { gap: 2px; }
   .play-top .game-scoreboard { min-width: 44px; padding-inline: 4px; }
   .play-top svg { width: 19px; height: 19px; flex-shrink: 0; }
-  .game-hud { gap: 7px 12px; padding-block: 5px 7px; font-size: 14px; }
+  .play-status { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 7px 12px; }
+  .game-hud { gap: 7px 12px; padding-block: 0; font-size: 14px; }
+  .game-hud .hud-streak-empty { display: none; }
   .game-hud .hud-leader { font-size: 12px; }
-  .game-hud svg, .timer-number svg { width: 16px; height: 16px; }
-  .timer-number { gap: 4px; font-size: 14px; }
-  .timer-track { height: 5px; }
+  .game-hud svg { width: 16px; height: 16px; }
+  .timer-row { display: contents; }
+  .timer-number { grid-area: 1 / 2; min-width: 0; font-size: 14px; }
+  .timer-number svg { display: none; }
+  .timer-track { grid-column: 1 / -1; height: 5px; }
   .question-panel { margin-top: clamp(20px, 4dvh, 38px); }
   .question-top, .hint-note { font-size: 13px; }
   .question-panel h1 { font-size: clamp(28px, 7.7vw, 42px); margin: 10px 0 20px; letter-spacing: -.038em; }
@@ -422,10 +428,6 @@ kbd { font-size: .84em; padding: 2px 4px; border: 1px solid currentColor; border
 @media (orientation: landscape) and (pointer: coarse) and (max-height: 520px) {
   .question-panel h1 { font-size: clamp(28px, 4.2vw, 38px); }
   .option-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@media (max-width: 380px) {
-  .play-top .scoreboard-label { display: none; }
 }
 
 .play { position: relative; }
