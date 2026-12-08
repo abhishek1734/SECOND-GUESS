@@ -128,11 +128,20 @@ export function Play({ category, progress, seconds, reduced, challenge, onBack, 
 }
 
 export function Countdown({ count, category, reduced }: { count: number; category: Category; reduced: boolean }) {
+  const label = count || 'GO'
+
   return <div className="countdown game-width">
     <p className="eyebrow category-eyebrow">{category.name}</p>
-    <div className="count-orbit" aria-live="polite">
-      <AnimatePresence mode="popLayout"><motion.strong key={count} initial={{ opacity: 0, scale: reduced ? 1 : .65 }} animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: reduced ? 1 : 1.18 }} transition={{ duration: .21, ease: enter }}>{count || 'GO'}</motion.strong></AnimatePresence>
+    <div className="sr-only" role="status">{label}</div>
+    <div className="count-orbit" aria-hidden="true">
+      <AnimatePresence>
+        <motion.strong key={count}
+          initial={{ opacity: 0, y: reduced ? 0 : 16, scale: reduced ? 1 : .96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: reduced ? .1 : count ? .28 : .18, ease: enter }}
+          exit={{ opacity: 0, y: reduced ? 0 : -14, transition: { duration: .14, ease: 'easeIn' } }}
+        >{label}</motion.strong>
+      </AnimatePresence>
     </div>
     <p className="countdown-rule">Pick an answer before the timer runs out.</p>
   </div>
