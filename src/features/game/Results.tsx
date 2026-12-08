@@ -5,6 +5,7 @@ import type { Category } from '../../data/categories'
 import { enter, format, spring } from '../../lib/motion'
 import { sound } from '../../lib/audio'
 import { useGame } from '../../store/game'
+import { QuestionVisual } from './QuestionVisual'
 
 const recordPieces = Array.from({ length: 30 }, (_, index) => {
   const angle = index * 2.39996
@@ -89,6 +90,7 @@ export function Results({ category, reduced, share, leaderboard, challenge }: {
     <section className="why-card" aria-labelledby="why-heading">
       <h2 className="eyebrow category-eyebrow" id="why-heading"><BookOpen size={15} /> Why</h2>
       <p className="why-prompt">{question.prompt}</p>
+      {question.visualComponent && <div className="why-visual"><QuestionVisual question={question} active={false} reduced /></div>}
       <dl className="answer-summary">
         <div><dt>You said</dt><dd className="answer-wrong"><X size={15} aria-hidden="true" />{selected === null ? 'No answer · time ran out' : question.options[selected]}</dd></div>
         <div><dt>Answer</dt><dd className="answer-right"><Check size={15} aria-hidden="true" />{question.options[question.correctIndex]}</dd></div>

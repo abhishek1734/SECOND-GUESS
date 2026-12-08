@@ -11,7 +11,7 @@ const stroops = {
   stroopPurple: ['ORANGE', '#bb9cfb', '#211831'],
 } as const
 
-export function QuestionVisual({ question, select, active, reduced }: { question: Question; select: (index: number) => void; active: boolean; reduced: boolean }) {
+export function QuestionVisual({ question, select, active, reduced }: { question: Question; select?: (index: number) => void; active: boolean; reduced: boolean }) {
   const kind = question.visualComponent
   if (!kind) return null
   if (kind in stroops) {
@@ -20,15 +20,68 @@ export function QuestionVisual({ question, select, active, reduced }: { question
   }
 
   const piece = (index: number, content: ReactNode, className = '') =>
-    <button className={`visual-piece ${className}`} aria-label={question.options[index]} disabled={!active} onClick={() => select(index)}>{content}</button>
+    <button className={`visual-piece ${className}`} aria-label={question.options[index]} disabled={!active} onClick={() => select?.(index)}>{content}</button>
   const comparison = (a: ReactNode, b: ReactNode) => <div className="visual comparison">
     <div><b>A</b>{a}</div><div><b>B</b>{b}</div>
   </div>
   const dots = (first: boolean) => <div className="motion-track">
-    <motion.i animate={reduced ? {} : { x: ['0%', '520%'] }} transition={{ duration: 1.25, repeat: Infinity, repeatDelay: .3, ease: first ? 'easeIn' : 'easeOut' }} className={first ? 'dot-start' : 'dot-end'} />
+    <motion.span className="motion-traveler" initial={false}
+      animate={reduced ? { x: first ? '25%' : '75%' } : { x: ['0%', '100%'] }}
+      transition={{ duration: reduced ? 0 : 1.25, repeat: reduced ? 0 : Infinity, repeatDelay: .3, ease: first ? 'easeIn' : 'easeOut' }}>
+      <i />
+    </motion.span>
   </div>
+  const chart = (patterned: boolean) => <svg className="sample-chart" viewBox="0 0 150 70" role="img" aria-label={patterned ? 'One solid series and one dashed series' : 'Both series use solid lines'}>
+    <path className="sample-guide" d="M6 15h138M6 34h138M6 53h138" />
+    <path stroke="#9ddacb" d="m6 52 33-23 31 8 34-19 40 6" />
+    <path stroke="#e8a0cb" strokeDasharray={patterned ? '6 4' : undefined} d="m6 42 33 9 31-18 34 10 40-22" />
+  </svg>
+  const summary = (emphasized: boolean) => <div className={`sample-copy ${emphasized ? 'sample-emphasis' : ''}`}>
+    <strong>Design audit</strong><span>Project notes and feedback</span><span>Updated 14 May</span>
+  </div>
+  const aligned = (aligned: boolean) => <div className={`sample-align ${aligned ? '' : 'sample-offset'}`}>
+    <strong>Workspace</strong><span>Manage your team</span><span className="sample-chip">Settings</span>
+  </div>
+  const newsletter = (selected: boolean) => <div className="sample-menu">
+    <span><i className={selected ? 'selected' : ''} /> Weekly updates</span><span><i /> No updates</span>
+  </div>
+  const groupedMenu = (grouped: boolean) => <div className={`sample-menu ${grouped ? 'sample-grouped' : ''}`}>
+    <div>{grouped && <strong>Files</strong>}<span>New</span><span>Open</span><span>Export</span></div>
+    <div>{grouped && <strong>Team</strong>}<span>Invite</span><span>Roles</span><span>Activity</span></div>
+  </div>
+  const email = (helpful: boolean) => <div className="sample-form">
+    <span>Email</span><b>sam@</b><span className="sample-error">{helpful ? 'Enter a complete address, such as sam@example.com.' : 'Invalid input.'}</span>
+  </div>
+  const checkout = (obvious: boolean) => <div className="sample-copy">
+    <span>2 of 3</span><strong>Payment</strong><span className="sample-chip">{obvious ? '← Delivery' : 'Close'}</span>
+  </div>
+  const focus = (visible: boolean) => <div className="sample-focus">
+    <span className="sample-chip">Cancel</span><span className={`sample-chip ${visible ? 'sample-ring' : ''}`}>Save</span>
+  </div>
+  const decimals = (aligned: boolean) => <div className={`sample-numbers ${aligned ? 'sample-decimals' : ''}`}>
+    <span>107.50</span><span>3.75</span><span>42.80</span>
+  </div>
+  const sequence = (staggered: boolean) => <div className="sample-sequence" aria-label={staggered ? 'Three offset start times' : 'All three start together'}>
+    {[0, 1, 2].map(index => <span key={index} style={{ paddingLeft: staggered ? `${index * 19}%` : 0 }}><i /></span>)}
+  </div>
+  const springCurve = (overshoot: boolean) => <svg className="sample-chart" viewBox="0 0 150 70" role="img" aria-label={overshoot ? 'Curve crosses the target, then returns' : 'Curve approaches the target from below'}>
+    <path className="sample-guide" strokeDasharray="4 3" d="M6 25h138" />
+    <path stroke="#f6df33" d={overshoot ? 'M6 64C29 64 27 7 54 12S79 32 91 29 115 24 144 25' : 'M6 64C37 64 38 41 61 33S102 25 144 25'} />
+  </svg>
 
   switch (kind) {
+    case 'chartPatterns': return comparison(chart(false), chart(true))
+    case 'gradientBanding': return comparison(<div className="sample-gradient banded" role="img" aria-label="Stepped gradient" />, <div className="sample-gradient" role="img" aria-label="Smooth gradient" />)
+    case 'scanHierarchy': return comparison(summary(false), summary(true))
+    case 'alignmentGrid': return comparison(aligned(true), aligned(false))
+    case 'defaultSelection': return comparison(newsletter(false), newsletter(true))
+    case 'choiceGrouping': return comparison(groupedMenu(true), groupedMenu(false))
+    case 'inlineRecovery': return comparison(email(false), email(true))
+    case 'backStep': return comparison(checkout(true), checkout(false))
+    case 'focusVisible': return comparison(focus(false), focus(true))
+    case 'numericAlignment': return comparison(decimals(true), decimals(false))
+    case 'stagingSequence': return comparison(sequence(false), sequence(true))
+    case 'springDamping': return comparison(springCurve(true), springCurve(false))
     case 'gray': return comparison(<div className="swatch swatch-light"><i /></div>, <div className="swatch swatch-dark"><i /></div>)
     case 'contrast': return comparison(<div className="ink ink-dark">Continue</div>, <div className="ink ink-light">Continue</div>)
     case 'arrows': return comparison(

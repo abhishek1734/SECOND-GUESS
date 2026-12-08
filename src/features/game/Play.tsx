@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useIsPresent, type MotionValue } from 'framer-motion'
-import { ArrowLeft, Check, Clock3, Flame, Lightbulb, Quote, Target, X } from 'lucide-react'
+import { ArrowLeft, Check, Clock3, Flame, Lightbulb, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import type { Category } from '../../data/categories'
 import { Dialog } from '../../components/Dialog'
@@ -11,15 +11,6 @@ import { QuestionVisual } from './QuestionVisual'
 import { Scoreboard } from './Scoreboard'
 import type { BoardStanding } from '../../lib/scoreboard'
 
-const taunts = [
-  'Easy one. That’s what makes it suspicious.',
-  'Your first thought has a good poker face.',
-  'Somewhere, a design professor just sat up.',
-  'Never underestimate a well-dressed wrong answer.',
-  'That last one looked certain from here.',
-  'The clock has no critique notes.',
-  'Sure is a feeling. Correct is a result.',
-]
 const ordinal = (number: number) => String(number).padStart(2, '0')
 
 function OptionList({ game, reduced }: { game: ReturnType<typeof useGame.getState>; reduced: boolean }) {
@@ -28,7 +19,7 @@ function OptionList({ game, reduced }: { game: ReturnType<typeof useGame.getStat
   const { question, order, phase, selected } = game
   const { doubt, hover, leave } = useDoubtHover()
   const interactive = phase === 'play' && present
-  return <div className="option-list" aria-label="Answers">
+  return <div className="option-list" role="group" aria-label="Answers">
     {order.map((choice, index) => {
       const right = (phase === 'correct' || phase === 'wrong') && choice === question.correctIndex
       const wrong = phase === 'wrong' && choice === selected
@@ -72,7 +63,6 @@ export function Play({ category, progress, seconds, reduced, challenge, onBack, 
   const game = useGame()
   const heading = useRef<HTMLHeadingElement>(null)
   const { phase, question, number, score, streak, hinted, selected, order } = game
-  const best = game.personalBests[category.id] ?? 0
   const level = tier(number - 1)
   const localRank = score > 0 ? 1 + game.history.filter(run => run.category === category.id && run.score > score).length : null
   useEffect(() => {
@@ -82,21 +72,19 @@ export function Play({ category, progress, seconds, reduced, challenge, onBack, 
     if (target.getBoundingClientRect().top < 0) target.scrollIntoView({ block: 'nearest' })
   }, [number])
   const isUrgent = seconds > 0 && seconds <= 3 && phase === 'play'
-  const percent = question.fakeStatPercent
+  const leader = board?.leaders[0]
   return <div className="play game-width">
     <div className="play-top">
       <button className="text-button" onClick={onBack}><ArrowLeft size={16} /> Categories</button>
       <span className="eyebrow category-eyebrow">{category.name}</span>
-      <span className="best-label mono"><Target size={15} /> {challenge === undefined ? 'BEST' : 'BEAT'} {format(challenge ?? best)}</span>
+      <Scoreboard board={board} rank={rank} localRank={localRank} open={openScoreboard} />
     </div>
     <div className="play-status">
       <div className="game-hud">
-        <div className="hud-value"><small>SCORE</small><motion.strong key={score} initial={{ opacity: .5, y: -5 }} animate={{ opacity: 1, y: 0 }} transition={spring}>{format(score)}</motion.strong></div>
-        <div className="hud-value hud-streak" style={{ '--streak-glow': Math.min(.68, streak / 15) } as React.CSSProperties}>
-          <small><Flame size={14} /> STREAK</small><motion.strong key={streak} initial={{ opacity: .5, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={spring}>{streak} <em>×{multiplier(streak)}</em></motion.strong>
-        </div>
-        <div className="hud-value"><small>QUESTION</small><strong>{ordinal(number)}</strong>
-        </div>
+        <span><strong>{format(score)}</strong> pts</span>
+        <span className="hud-streak"><Flame size={14} aria-hidden="true" /> <strong>{streak}</strong> streak{multiplier(streak) > 1 && <em>×{multiplier(streak)}</em>}</span>
+        {challenge !== undefined && <span className="hud-target">Beat {format(challenge)}</span>}
+        {leader && <span className="hud-leader">Leader · {leader.self ? 'You' : leader.name} <strong>{format(leader.score)}</strong></span>}
       </div>
       <div className="timer-row">
         <div className="timer-track" role="meter" aria-label="Time remaining" aria-valuemin={0} aria-valuemax={Math.ceil(game.duration / 1000)} aria-valuenow={Math.min(seconds, Math.ceil(game.duration / 1000))}>
@@ -107,28 +95,25 @@ export function Play({ category, progress, seconds, reduced, challenge, onBack, 
         <span className={`timer-number mono ${isUrgent ? 'urgent' : ''}`}><Clock3 size={14} /> {ordinal(seconds)}s</span>
       </div>
     </div>
-    <Scoreboard board={board} rank={rank} localBest={best} localRank={localRank} level={level} open={openScoreboard} />
     <AnimatePresence mode="popLayout" initial={false}>
       <motion.div className="question-panel" key={number} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8, scale: .96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }} exit={reduced ? { opacity: 0 } : { opacity: 0, x: -16 }} transition={{ duration: .23, ease: phase === 'correct' ? exit : enter }}>
         <div className="question-top mono">
-          <motion.span key={tier(number - 1)} className="question-tier" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}>{tierNames[level - 1]}</motion.span>
-          <span>{question.type}</span>
+          <span>Question {ordinal(number)}</span>
+          <span className="question-tier">{tierNames[level - 1]}</span>
         </div>
         <h1 ref={heading} tabIndex={-1}>{question.prompt}</h1>
-        {number >= 3 && (number + percent) % 3 === 0 && <p className="social-proof mono">Only {percent}% got this right.</p>}
         <QuestionVisual question={question} active={phase === 'play'} select={game.answer} reduced={reduced} />
         <OptionList game={game} reduced={reduced} />
-        <div className="question-foot">
-          <span className="taunt"><Quote size={14} />{game.perfect ? 'Perfect Instinct! +25 bonus.' : taunts[(number - 1) % taunts.length]}</span>
-          <button className="text-button hint-button" disabled={phase !== 'play' || hinted || !streak} onClick={() => { sound('click', game.sound); game.hint() }}>
-            <Lightbulb size={16} /> Hint · −1 streak
-          </button>
-        </div>
+        {((streak > 0 && !hinted && phase === 'play') || game.perfect) && <div className="question-foot">
+          {game.perfect ? <span className="perfect-bonus">Perfect Instinct · +25</span> :
+            <button className="text-button hint-button" onClick={() => { sound('click', game.sound); game.hint() }}>
+              <Lightbulb size={16} /> Hint · −1 streak
+            </button>}
+        </div>}
         {hinted && <p className="hint-note" role="status">{question.trickNote}</p>}
       </motion.div>
     </AnimatePresence>
-    <p className="controls mono"><kbd>1</kbd>–<kbd>4</kbd> ANSWER <span>·</span> <kbd>ESC</kbd> BACK</p>
     {phase === 'doubt' && selected !== null && <Dialog title="Are you sure?" description="Keep your answer or switch. We’ll keep it when time runs out." close={() => game.confirm(selected)}>
       <div className="doubt-progress"><motion.i initial={{ scaleX: 1 }} animate={{ scaleX: 0 }} transition={{ duration: 2, ease: 'linear' }} /></div>
       <button autoFocus className="primary-button full" onClick={() => game.confirm(selected)}><Check size={18} /> Keep: {question.options[selected]}</button>

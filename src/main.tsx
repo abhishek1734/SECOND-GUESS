@@ -32,6 +32,18 @@ class GameBoundary extends Component<{ children: ReactNode }, { failed: boolean 
   }
 }
 
+function openCategories() {
+  const game = useGame.getState()
+  sound('click', game.sound)
+  if (!history.state?.secondGuessRun) history.pushState({ secondGuessRun: true }, '')
+  game.chooseCategory()
+}
+
+function goHome() {
+  useGame.getState().home()
+  if (history.state?.secondGuessRun) history.back()
+}
+
 function App() {
   const state = useGame()
   const { phase, category, sound: soundOn, result } = state
@@ -48,6 +60,20 @@ function App() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [screen])
+
+  useEffect(() => {
+    const onBack = () => {
+      const game = useGame.getState()
+      if (history.state?.secondGuessRun) {
+        if (game.phase === 'landing') game.chooseCategory()
+      } else if (game.phase !== 'landing') {
+        game.home()
+        setSheet(null)
+      }
+    }
+    window.addEventListener('popstate', onBack)
+    return () => window.removeEventListener('popstate', onBack)
+  }, [])
 
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
@@ -67,7 +93,7 @@ function App() {
         game.start(game.category, true)
       } else if (event.key === 'Escape' && !['landing', 'doubt', 'wrong'].includes(game.phase)) {
         event.preventDefault()
-        if (game.phase === 'categories') game.home()
+        if (game.phase === 'categories') goHome()
         else game.chooseCategory()
       }
     }
@@ -90,9 +116,9 @@ function App() {
       } : { x: 0, y: 0, rotate: 0 }}
       transition={{ duration: phase === 'wrong' ? .55 : 0, times: [0, .11, .2, .29, .39, .51, .65, .8, 1] }}>
       {(screen === 'countdown' || screen === 'over') && <RunBackdrop />}
-      {screen !== 'countdown' && <header className="topbar">
+      {(screen === 'landing' || screen === 'over') && <header className="topbar">
         <div className="topbar-inner content-width">
-          <button className="wordmark" aria-label="SECOND GUESS home" onClick={() => { sound('click', soundOn); state.home() }}>
+          <button className="wordmark" aria-label="SECOND GUESS home" onClick={() => { sound('click', soundOn); goHome() }}>
             <img className="brand-icon" src="./favicon.svg" width={33} height={33} alt="" /><span>SECOND<span className="wordmark-gap"> </span>GUESS<span className="brand-dot">.</span></span>
           </button>
           <div className="top-actions">
@@ -114,15 +140,14 @@ function App() {
       <AnimatePresence mode="wait" initial={false}>
         <motion.main key={screen} className="main-view" initial={{ opacity: 0, y: reduced ? 0 : 9 }} animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: reduced ? 0 : -6 }} transition={{ duration: .17, ease: enter }}>
-          {screen === 'landing' && <Landing />}
-          {screen === 'categories' && <CategorySelect reduced={reduced} challenge={challenge} leaderboard={() => setSheet('leaderboard')} />}
+          {screen === 'landing' && <Landing start={openCategories} />}
+          {screen === 'categories' && <CategorySelect reduced={reduced} challenge={challenge} />}
           {screen === 'countdown' && <Countdown count={countdown} category={activeCategory} reduced={reduced} />}
           {screen === 'play' && <Play category={activeCategory} progress={progress} seconds={seconds} reduced={reduced} challenge={target} onBack={state.chooseCategory}
             board={live.board} rank={live.rank} openScoreboard={() => setSheet(live.board ? 'live-board' : 'leaderboard')} />}
           {screen === 'over' && <Results category={activeCategory} challenge={target} reduced={reduced} share={() => setSheet('share')} leaderboard={() => setSheet('leaderboard')} />}
         </motion.main>
       </AnimatePresence>
-      {screen === 'categories' && <footer className="footer content-width"><span className="mono"><img src="./favicon.svg" width={16} height={16} alt="" /> SECOND GUESS</span><span>Run history stays in this browser.</span></footer>}
     </motion.div>
     {sheet === 'settings' && <Settings close={close} />}
     {(sheet === 'leaderboard' || sheet === 'live-board') && <Leaderboard close={close} initial={category} global={sheet === 'live-board'} />}
