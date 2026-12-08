@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight, Flame, LockKeyhole, Play, Trophy } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Flame, LockKeyhole, Trophy } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { categories, type Category } from '../data/categories'
@@ -43,14 +43,17 @@ export function Landing({ challenge, leaderboard }: { challenge?: Challenge; lea
   const high = Math.max(0, ...Object.values(bests))
 
   return <section className="title-screen content-width" aria-labelledby="home-title">
-    <h1 id="home-title">Second <span>Guess<span className="title-period">.</span></span></h1>
-    <p className="title-description">A design quiz where one wrong answer ends your run.</p>
+    <p className="title-brand">doubtly.</p>
+    <p className="title-eyebrow">THE DESIGNER'S PLAYGROUND</p>
+    <h1 id="home-title">Think you're a <span>good designer?</span></h1>
+    <p className="title-description">Test your design knowledge, challenge your visual instincts and see how far you can go without making a mistake.</p>
     {challenge && <p className="title-challenge">Beat {format(challenge.score)} in {challenge.category.name}</p>}
     <button className="title-start" type="button" onClick={() => {
       const game = useGame.getState()
       sound('click', game.sound)
       game.chooseCategory()
-    }}><Play size={20} fill="currentColor" aria-hidden="true" /> Start</button>
+    }}>Prove it <ArrowUpRight size={19} aria-hidden="true" /></button>
+    <p className="title-note">No signup. No second chances.</p>
     <button className="title-scores" type="button" onClick={leaderboard} aria-label="Leaderboard">
       <Trophy size={15} aria-hidden="true" />
       {high > 0 ? <>Your best <strong>{format(high)}</strong></> : 'Leaderboard'}
