@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Award, Check, Copy, Download, ExternalLink, Link, Share2, Volume2, Moon, PersonStanding } from 'lucide-react'
+import { Award, Check, Copy, Download, ExternalLink, Link, Share2, Volume2, PersonStanding } from 'lucide-react'
 import { categories, categoryById, type CategoryId } from '../data/categories'
 import { useGame, badgeNames, tier, tierNames, type Run } from '../store/game'
 import { challengeUrl, copyText, gameUrl, scoreCard } from '../lib/share'
@@ -11,7 +11,7 @@ import { useScoreboard } from '../hooks/useScoreboard'
 export function Settings({ close }: { close: () => void }) {
   const game = useGame()
   return <Dialog title="Settings" close={close}>
-    {([{ id: 'sound', label: 'Sound effects', icon: Volume2 }, { id: 'light', label: 'Light theme', icon: Moon }, { id: 'reduced', label: 'Reduce motion', icon: PersonStanding }] as const).map(({ id, label, icon: Icon }) =>
+    {([{ id: 'sound', label: 'Sound effects', icon: Volume2 }, { id: 'reduced', label: 'Reduce motion', icon: PersonStanding }] as const).map(({ id, label, icon: Icon }) =>
       <button key={id} className="setting" role="switch" aria-checked={game[id]} onClick={() => { game.toggle(id); sound('click', useGame.getState().sound) }}>
         <Icon size={18} />{label}<i className={game[id] ? 'on' : ''} aria-hidden="true" />
       </button>)}

@@ -2,7 +2,7 @@ import './styles.css'
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'framer-motion'
 import { Component, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Settings2, Sun, Moon, Trophy, Volume2, VolumeX } from 'lucide-react'
+import { Settings2, Trophy, Volume2, VolumeX } from 'lucide-react'
 import { categories, categoryById } from './data/categories'
 import { useGame } from './store/game'
 import { useGameEffects } from './hooks/useGameEffects'
@@ -34,7 +34,7 @@ class GameBoundary extends Component<{ children: ReactNode }, { failed: boolean 
 
 function App() {
   const state = useGame()
-  const { phase, category, sound: soundOn, light, result } = state
+  const { phase, category, sound: soundOn, result } = state
   const [sheet, setSheet] = useState<'settings' | 'leaderboard' | 'live-board' | 'share' | null>(null)
   const [challenge] = useState(readChallenge)
   const userPrefersReduced = useReducedMotion()
@@ -44,15 +44,6 @@ function App() {
   const isPlaying = ['play', 'correct', 'wrong', 'doubt'].includes(phase)
   const screen = isPlaying ? 'play' : phase
   const live = useScoreboard(category, state.score, state.right, isPlaying || phase === 'over')
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = light ? 'light' : 'dark'
-  }, [light])
-  useEffect(() => {
-    document.querySelector('meta[name="theme-color"]')?.setAttribute(
-      'content', screen === 'landing' ? '#0b0c13' : light ? '#f4f3ed' : '#141b15',
-    )
-  }, [screen, light])
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -84,8 +75,8 @@ function App() {
     return () => window.removeEventListener('keydown', keydown)
   }, [sheet])
 
-  const toggle = (setting: 'sound' | 'light') => {
-    state.toggle(setting)
+  const toggleSound = () => {
+    state.toggle('sound')
     sound('click', useGame.getState().sound)
   }
   const close = () => setSheet(null)
@@ -106,8 +97,7 @@ function App() {
           </button>
           <div className="top-actions">
             <button className="icon-button top-board" onClick={() => setSheet('leaderboard')} aria-label="Leaderboard" title="Leaderboard"><Trophy size={18} /></button>
-            <button className="icon-button" onClick={() => toggle('sound')} aria-label="Sound effects" aria-pressed={soundOn} title={soundOn ? 'Mute sound' : 'Unmute sound'}>{soundOn ? <Volume2 size={19} /> : <VolumeX size={19} />}</button>
-            <button className="icon-button" onClick={() => toggle('light')} aria-label="Light theme" aria-pressed={light} title="Toggle theme">{light ? <Moon size={18} /> : <Sun size={19} />}</button>
+            <button className="icon-button" onClick={toggleSound} aria-label="Sound effects" aria-pressed={soundOn} title={soundOn ? 'Mute sound' : 'Unmute sound'}>{soundOn ? <Volume2 size={19} /> : <VolumeX size={19} />}</button>
             <button className="icon-button settings-button" onClick={() => setSheet('settings')} aria-label="Settings" title="Settings"><Settings2 size={19} /></button>
           </div>
         </div>

@@ -61,7 +61,6 @@ interface Game {
   badges: Badge[]
   runBadges: Badge[]
   sound: boolean
-  light: boolean
   reduced: boolean
   start: (category: CategoryId, retry?: boolean) => void
   next: () => void
@@ -73,7 +72,7 @@ interface Game {
   finish: () => void
   home: () => void
   chooseCategory: () => void
-  toggle: (setting: 'sound' | 'light' | 'reduced') => void
+  toggle: (setting: 'sound' | 'reduced') => void
 }
 
 const reset = {
@@ -85,7 +84,7 @@ const reset = {
 
 export const useGame = create<Game>()(persist((set, get) => ({
   ...reset, phase: 'landing', category: 'color', question: questions.color[0],
-  history: [], personalBests: {}, badges: [], kept: 0, sound: true, light: true, reduced: false,
+  history: [], personalBests: {}, badges: [], kept: 0, sound: true, reduced: false,
   start: (category, retry) => {
     if (category === 'chaos' && get().history.length === 0) return
     set({ ...reset, category, phase: 'countdown' })
@@ -206,7 +205,7 @@ export const useGame = create<Game>()(persist((set, get) => ({
     setItem: (name, value) => { try { localStorage.setItem(name, value) } catch { /* storage unavailable */ } },
     removeItem: name => { try { localStorage.removeItem(name) } catch { /* storage unavailable */ } },
   })),
-  partialize: ({ history, personalBests, badges, kept, sound, light, reduced }) => ({
-    history, personalBests, badges, kept, sound, light, reduced,
+  partialize: ({ history, personalBests, badges, kept, sound, reduced }) => ({
+    history, personalBests, badges, kept, sound, reduced,
   }),
 }))

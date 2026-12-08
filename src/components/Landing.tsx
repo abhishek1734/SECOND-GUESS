@@ -1,13 +1,31 @@
 import { ArrowLeft, ArrowUpRight, Flame, LockKeyhole, Trophy } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useEffect, useRef, type CSSProperties } from 'react'
-import { categories, type Category } from '../data/categories'
+import { categories, categoryById, type Category, type CategoryId } from '../data/categories'
 import { useGame } from '../store/game'
 import { enter, format } from '../lib/motion'
 import { sound } from '../lib/audio'
 import { Art } from './Art'
 
 export interface Challenge { category: Category; score: number }
+
+const deckOrder = ['motion', 'color', 'psychology', 'design', 'ui'] as const
+
+function CategoryArtwork({ id }: { id: CategoryId }) {
+  return <span className="category-artwork" data-art={id} aria-hidden="true">{id === 'chaos' && <Art id={id} />}</span>
+}
+
+function CategoryDeck() {
+  return <div className="title-deck" aria-hidden="true">
+    {deckOrder.map(id => {
+      const category = categoryById(id)
+      return <div className="deck-cover" key={id} data-cover={id} style={{ '--card-accent': category.accent } as CSSProperties}>
+        <span className="deck-label">{category.name}</span>
+        <CategoryArtwork id={id} />
+      </div>
+    })}
+  </div>
+}
 
 function CategoryCard({ category, index, reduced, challenge }: { category: Category; index: number; reduced: boolean; challenge?: Challenge }) {
   const hasPlayed = useGame(state => state.history.length > 0)
@@ -25,16 +43,16 @@ function CategoryCard({ category, index, reduced, challenge }: { category: Categ
       sound('click', state.sound)
       state.start(category.id)
     }}>
-    <span className="card-art-field"><Art id={category.id} /></span>
     <span className="card-copy">
       <span className="card-title">{category.name}</span>
       <span className="card-description">{category.description}</span>
-    </span>
-    <span className="card-footer">
-      <span className="difficulty">{locked ? 'Finish a run to unlock' : category.level}</span>
       {best !== undefined && <span className="card-best">Best {format(best)}</span>}
     </span>
-    <span className="card-arrow">{locked ? <LockKeyhole size={16} /> : <ArrowUpRight size={19} />}</span>
+    <span className="card-art-field">
+      <CategoryArtwork id={category.id} />
+      <span className="difficulty">{locked ? 'Finish a run to unlock' : category.level}</span>
+      <span className="card-arrow" aria-hidden="true">{locked ? <LockKeyhole size={16} /> : <ArrowUpRight size={19} />}</span>
+    </span>
   </motion.button>
 }
 
@@ -57,6 +75,7 @@ export function Landing({ challenge, leaderboard }: { challenge?: Challenge; lea
       <Trophy size={15} aria-hidden="true" />
       {high > 0 ? <>Your best <strong>{format(high)}</strong></> : 'Leaderboard'}
     </button>
+    <CategoryDeck />
   </section>
 }
 
