@@ -180,7 +180,6 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 
 .themed-run {
   --active-ink: color-mix(in srgb, var(--accent) 32%, #173e2a);
-  background: radial-gradient(ellipse min(75vw, 890px) 320px at 50% -30px, color-mix(in srgb, var(--accent) 26%, var(--bg)), transparent 83%);
 }
 [data-theme="dark"] .themed-run {
   --active-ink: var(--accent);
