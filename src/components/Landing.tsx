@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowUpRight, Flame, LockKeyhole, Trophy } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useEffect, useRef, type CSSProperties } from 'react'
-import { categories, categoryById, type Category, type CategoryId } from '../data/categories'
+import { categories, type Category, type CategoryId } from '../data/categories'
 import { useGame } from '../store/game'
 import { enter, format } from '../lib/motion'
 import { sound } from '../lib/audio'
@@ -9,22 +9,8 @@ import { Art } from './Art'
 
 export interface Challenge { category: Category; score: number }
 
-const deckOrder = ['motion', 'color', 'psychology', 'design', 'ui'] as const
-
 function CategoryArtwork({ id }: { id: CategoryId }) {
   return <span className="category-artwork" data-art={id} aria-hidden="true">{id === 'chaos' && <Art id={id} />}</span>
-}
-
-function CategoryDeck() {
-  return <div className="title-deck" aria-hidden="true">
-    {deckOrder.map(id => {
-      const category = categoryById(id)
-      return <div className="deck-cover" key={id} data-cover={id} style={{ '--card-accent': category.accent } as CSSProperties}>
-        <span className="deck-label">{category.name}</span>
-        <CategoryArtwork id={id} />
-      </div>
-    })}
-  </div>
 }
 
 function CategoryCard({ category, index, reduced, challenge }: { category: Category; index: number; reduced: boolean; challenge?: Challenge }) {
@@ -56,7 +42,7 @@ function CategoryCard({ category, index, reduced, challenge }: { category: Categ
   </motion.button>
 }
 
-export function Landing({ challenge, leaderboard }: { challenge?: Challenge; leaderboard: () => void }) {
+export function Landing() {
   const bests = useGame(state => state.personalBests)
   const high = Math.max(0, ...Object.values(bests))
 
@@ -64,18 +50,15 @@ export function Landing({ challenge, leaderboard }: { challenge?: Challenge; lea
     <p className="title-eyebrow">THE DESIGNER'S PLAYGROUND</p>
     <h1 id="home-title">Think you're a <span>good designer?</span></h1>
     <p className="title-description">Test your design knowledge, challenge your visual instincts and see how far you can go without making a mistake.</p>
-    {challenge && <p className="title-challenge">Beat {format(challenge.score)} in {challenge.category.name}</p>}
     <button className="title-start" type="button" onClick={() => {
       const game = useGame.getState()
       sound('click', game.sound)
       game.chooseCategory()
     }}>Prove it <ArrowUpRight size={19} aria-hidden="true" /></button>
     <p className="title-note">No signup. No second chances.</p>
-    <button className="title-scores" type="button" onClick={leaderboard} aria-label="Leaderboard">
-      <Trophy size={15} aria-hidden="true" />
-      {high > 0 ? <>Your best <strong>{format(high)}</strong></> : 'Leaderboard'}
-    </button>
-    <CategoryDeck />
+    <p className="title-best">
+      <Trophy size={15} aria-hidden="true" /> Your best <strong>{format(high)}</strong>
+    </p>
   </section>
 }
 

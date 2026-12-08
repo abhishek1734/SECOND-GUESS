@@ -114,7 +114,7 @@ function App() {
       <AnimatePresence mode="wait" initial={false}>
         <motion.main key={screen} className="main-view" initial={{ opacity: 0, y: reduced ? 0 : 9 }} animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: reduced ? 0 : -6 }} transition={{ duration: .17, ease: enter }}>
-          {screen === 'landing' && <Landing challenge={challenge} leaderboard={() => setSheet('leaderboard')} />}
+          {screen === 'landing' && <Landing />}
           {screen === 'categories' && <CategorySelect reduced={reduced} challenge={challenge} leaderboard={() => setSheet('leaderboard')} />}
           {screen === 'countdown' && <Countdown count={countdown} category={activeCategory} reduced={reduced} />}
           {screen === 'play' && <Play category={activeCategory} progress={progress} seconds={seconds} reduced={reduced} challenge={target} onBack={state.chooseCategory}

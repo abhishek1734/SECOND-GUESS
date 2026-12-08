@@ -41,9 +41,9 @@ export async function scoreCard(run: Run, category: Category): Promise<Blob | nu
   canvas.height = 630
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
-  ctx.fillStyle = '#101A0D'
+  ctx.fillStyle = '#0b0c13'
   ctx.fillRect(0, 0, 1200, 630)
-  ctx.strokeStyle = '#244619'
+  ctx.strokeStyle = '#282a3a'
   for (let x = 0; x < 1200; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 630); ctx.stroke() }
   for (let y = 0; y < 630; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1200, y); ctx.stroke() }
   const draw = (text: string, x: number, y: number, font: string, color: string) => {
@@ -51,12 +51,12 @@ export async function scoreCard(run: Run, category: Category): Promise<Blob | nu
     ctx.font = font
     ctx.fillText(text, x, y, 1050)
   }
-  draw('SECOND GUESS.', 72, 125, 'bold 66px sans-serif', '#F4F2E9')
+  draw('SECOND GUESS.', 72, 125, 'bold 66px sans-serif', '#f7f7f4')
   draw(category.name.toUpperCase(), 75, 186, 'bold 24px monospace', category.accent)
   draw(format(run.score), 64, 348, 'bold 164px sans-serif', category.accent)
-  draw(`BEST STREAK  ${run.longest}`, 76, 422, 'bold 32px monospace', '#F4F2E9')
-  draw(`I survived ${run.correct} ${run.correct === 1 ? 'question' : 'questions'}. Can you beat me?`, 76, 480, '30px sans-serif', '#CFD8C2')
-  draw(gameUrl().href, 76, 555, '21px monospace', '#F4F2E9')
+  draw(`BEST STREAK  ${run.longest}`, 76, 422, 'bold 32px monospace', '#f7f7f4')
+  draw(`I survived ${run.correct} ${run.correct === 1 ? 'question' : 'questions'}. Can you beat me?`, 76, 480, '30px sans-serif', '#c9c8d2')
+  draw(gameUrl().href, 76, 555, '21px monospace', '#f7f7f4')
   ctx.strokeStyle = category.accent
   ctx.lineWidth = 3
   for (const radius of [38, 65, 100, 140]) {
