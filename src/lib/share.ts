@@ -50,50 +50,49 @@ export async function scoreCard(run: Run, category: Category): Promise<Blob | nu
   const label = '"Inter Variable", sans-serif'
   await Promise.allSettled([document.fonts.load(`700 32px ${display}`), document.fonts.load(`650 24px ${label}`)])
 
-  ctx.fillStyle = '#101119'
+  const yellow = getComputedStyle(document.documentElement).getPropertyValue('--yellow').trim() || '#f6df33'
+  const text = '#f7f7f4'
+  const muted = '#c9c8d2'
+  ctx.fillStyle = '#151620'
   ctx.fillRect(0, 0, canvas.width, canvas.height)
-  const glow = ctx.createRadialGradient(142, 30, 0, 142, 30, 755)
-  glow.addColorStop(0, category.accent + '35')
-  glow.addColorStop(1, category.accent + '00')
-  ctx.fillStyle = glow
-  ctx.fillRect(0, 0, canvas.width, canvas.height)
-  ctx.fillStyle = category.accent
-  ctx.fillRect(0, 0, canvas.width, 9)
 
   const draw = (text: string, x: number, y: number, font: string, color: string, width: number) => {
     ctx.fillStyle = color
     ctx.font = font
     ctx.fillText(text, x, y, width)
   }
-  const text = '#f7f7f4'
-  const muted = '#c9c8d2'
-  ctx.strokeStyle = '#3a3b4c'
-  ctx.beginPath()
-  ctx.moveTo(68, 142)
-  ctx.lineTo(1132, 142)
-  ctx.moveTo(820, 193)
-  ctx.lineTo(820, 472)
-  ctx.moveTo(68, 526)
-  ctx.lineTo(1132, 526)
-  ctx.stroke()
+  const tile = (x: number, y: number, width: number, height: number, stroke: string, weight: number) => {
+    ctx.beginPath()
+    ctx.roundRect(x, y, width, height, 23)
+    ctx.fillStyle = '#101119'
+    ctx.fill()
+    ctx.strokeStyle = stroke
+    ctx.lineWidth = weight
+    ctx.stroke()
+  }
 
-  draw('SECOND GUESS', 68, 101, `700 40px ${display}`, text, 440)
+  draw('SECOND GUESS', 68, 87, `700 40px ${display}`, text, 440)
   ctx.textAlign = 'right'
-  draw(category.name.toUpperCase(), 1132, 101, '700 24px monospace', category.accent, 550)
+  draw(category.name.toUpperCase(), 1132, 87, '700 24px monospace', category.accent, 550)
   ctx.textAlign = 'left'
 
-  draw('Final score', 68, 236, `650 28px ${label}`, muted, 300)
-  draw(format(run.score), 60, 427, `700 180px ${display}`, category.accent, 715)
-  draw('Correct', 863, 230, `650 25px ${label}`, muted, 269)
-  draw(format(run.correct), 860, 298, `700 63px ${display}`, text, 272)
-  draw('Best streak', 863, 386, `650 25px ${label}`, muted, 269)
-  draw(format(run.longest), 860, 454, `700 63px ${display}`, text, 272)
+  tile(68, 120, 1064, 209, yellow, 4)
+  draw('Final score', 102, 173, `650 28px ${label}`, muted, 300)
+  draw(format(run.score), 96, 295, `700 128px ${display}`, yellow, 974)
+
+  const stats = [{ name: 'Correct', value: run.correct }, { name: 'Best streak', value: run.longest }]
+  stats.forEach(({ name, value }, index) => {
+    const x = 68 + index * 540
+    tile(x, 349, 524, 122, '#3a3b4c', 2)
+    draw(format(value), x + 31, 413, `700 49px ${display}`, text, 462)
+    draw(name, x + 32, 447, `650 23px ${label}`, muted, 462)
+  })
 
   const address = gameUrl()
   const target = beatenChallenge(run)
   if (target !== undefined) {
-    draw(`You beat your friend’s score of ${format(target)}!`, 68, 565, `700 26px ${label}`, category.accent, 1064)
+    draw(`You beat your friend’s score of ${format(target)}!`, 68, 530, `700 26px ${label}`, category.accent, 1064)
   }
-  draw(address.host + address.pathname.replace(/\/$/, ''), 68, target === undefined ? 578 : 601, `650 23px ${label}`, muted, 1064)
+  draw(address.host + address.pathname.replace(/\/$/, ''), 68, target === undefined ? 552 : 576, `650 23px ${label}`, muted, 1064)
   return new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
 }

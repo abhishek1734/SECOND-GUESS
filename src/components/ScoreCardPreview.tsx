@@ -1,4 +1,4 @@
-import { Trophy } from 'lucide-react'
+import { Check, Flame, Trophy } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { categoryById } from '../data/categories'
 import { format } from '../lib/motion'
@@ -16,8 +16,12 @@ export function ScoreCardPreview({ run }: { run: Run }) {
     </div>
     <dl className="share-card-results">
       <div className="share-card-score"><dt>Final score</dt><dd>{score}</dd></div>
-      <div><dt>Correct</dt><dd>{format(run.correct)}</dd></div>
-      <div><dt>Best streak</dt><dd>{format(run.longest)}</dd></div>
+      <div className="share-card-stat">
+        <dt><Check className="share-stat-icon" size={16} aria-hidden="true" />Correct</dt><dd>{format(run.correct)}</dd>
+      </div>
+      <div className="share-card-stat">
+        <dt><Flame className="share-stat-icon" size={16} aria-hidden="true" />Best streak</dt><dd>{format(run.longest)}</dd>
+      </div>
     </dl>
     {target !== undefined && <p className="share-card-victory">
       <Trophy size={17} aria-hidden="true" /><span>You beat your friend’s score of <strong>{format(target)}</strong>.</span>

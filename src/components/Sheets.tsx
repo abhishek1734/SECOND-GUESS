@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Award, Copy, Download, ExternalLink, Link, Music2, Share2, Volume2, PersonStanding } from 'lucide-react'
+import { Award, Copy, Download, Link, Linkedin, Music2, Share2, Volume2, PersonStanding } from 'lucide-react'
 import { categories, categoryById, type CategoryId } from '../data/categories'
 import { useGame, badgeNames, beatenChallenge, tier, tierNames, type Run } from '../store/game'
 import { categoryUrl, challengeUrl, copyText, scoreCard } from '../lib/share'
@@ -124,8 +124,6 @@ export function ShareSheet({ run, close }: { run: Run; close: () => void }) {
         try { await navigator.share({ title: 'SECOND GUESS', text: message, url: address }) }
         catch (error) { if (!(error instanceof DOMException && error.name === 'AbortError')) setStatus('Device sharing is unavailable. Try copying the score.') }
       }}><Share2 size={14} aria-hidden="true" /> Share</button>}
-      <a className="text-button" target="_blank" rel="noreferrer" href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(message)}&url=${encodeURIComponent(address)}`}>X / Twitter <ExternalLink size={13} aria-hidden="true" /></a>
-      <a className="text-button" target="_blank" rel="noreferrer" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}`}>LinkedIn <ExternalLink size={13} aria-hidden="true" /></a>
     </div>
     <details className="share-details">
       <summary>View links</summary>
@@ -137,5 +135,15 @@ export function ShareSheet({ run, close }: { run: Run; close: () => void }) {
       </label>
     </details>
     <p className="share-status" role="status">{status}</p>
+    <div className="share-actions share-social">
+      <a className="quiet-button" target="_blank" rel="noreferrer" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}`}>
+        <Linkedin size={17} aria-hidden="true" /> LinkedIn
+      </a>
+      <a className="quiet-button" target="_blank" rel="noreferrer" href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(message)}&url=${encodeURIComponent(address)}`}>
+        <svg viewBox="0 0 24 24" width={16} height={16} fill="currentColor" aria-hidden="true">
+          <path d="M18.9 2H22l-6.8 7.8L23.2 22H17l-4.9-7.4L5.6 22H2.5l8.1-9.3L.9 2h6.4l4.5 6.8L18.9 2ZM17.8 20h1.7L6.4 3.9H4.6L17.8 20Z" />
+        </svg> X / Twitter
+      </a>
+    </div>
   </Dialog>
 }

@@ -364,22 +364,32 @@ kbd { font-size: .84em; padding: 2px 4px; border: 1px solid currentColor; border
 .doubt-alternatives { display: grid; gap: 6px; margin-top: 9px; }
 .doubt-alternatives button { justify-content: flex-start; text-align: left; }
 .share-dialog { width: min(520px, calc(100% - 28px)); padding: clamp(16px, 4.6vw, 26px); }
-.share-preview {
-  container-type: inline-size; margin: 16px 0; padding: clamp(12px, 4vw, 22px);
-  border: 1px solid var(--line); border-top: 3px solid var(--share-accent); border-radius: 14px;
-  background: radial-gradient(ellipse at 10% 5%, color-mix(in srgb, var(--share-accent) 15%, var(--well)), var(--well) 76%);
-}
+.share-preview { container-type: inline-size; margin: 16px 0; }
 .share-card-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px 12px; }
 .share-card-brand { display: inline-flex; align-items: center; gap: 6px; font: 750 .78rem/1 var(--display); white-space: nowrap; }
-.share-card-category { font-size: .68rem; font-weight: 650; color: var(--share-accent); text-transform: uppercase; }
-.share-card-results { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 10px; margin-top: 15px; }
+.share-card-category {
+  border: 1px solid currentColor; border-radius: 99px; padding: 4px 8px; color: var(--share-accent);
+  font-size: .68rem; font-weight: 650; text-transform: uppercase;
+}
+.share-card-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 .share-card-results dt { color: var(--muted); font-size: .75rem; line-height: 1.25; }
 .share-card-results dd { font: 700 1.3rem/1.02 var(--display); font-variant-numeric: tabular-nums; margin-top: 2px; }
-.share-card-results > div:not(.share-card-score) { border-left: 1px solid var(--line); padding-left: clamp(9px, 4cqi, 16px); }
-.share-card-score { grid-row: span 2; }
+.share-card-score {
+  grid-column: 1 / -1; padding: clamp(12px, 4cqi, 22px); border: 2px solid var(--yellow); border-radius: 16px;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--yellow) 5%, var(--panel)), var(--well) 75%);
+}
 .share-card-score dd {
-  margin-top: 4px; color: var(--share-accent); letter-spacing: -.065em; overflow-wrap: anywhere;
-  font-size: clamp(1.25rem, min(17cqi, calc(115cqi / var(--score-length))), 4.5rem);
+  margin-top: 4px; color: var(--yellow); letter-spacing: -.065em; overflow-wrap: anywhere;
+  font-size: clamp(2rem, min(25cqi, calc(160cqi / var(--score-length))), 6rem);
+}
+.share-card-stat {
+  position: relative; display: grid; align-content: center; gap: 3px; min-height: 62px;
+  padding: 8px 8px 8px 43px; border: 1px solid var(--line); border-radius: 12px; background: var(--well);
+}
+.share-card-stat dt { grid-row: 2; }
+.share-stat-icon {
+  position: absolute; box-sizing: content-box; top: 50%; left: 8px; translate: 0 -50%; padding: 5px;
+  color: var(--share-accent); border-radius: 7px; background: color-mix(in srgb, var(--share-accent) 14%, var(--well));
 }
 .share-preview .share-card-victory {
   display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; padding-top: 12px;
@@ -388,7 +398,7 @@ kbd { font-size: .84em; padding: 2px 4px; border: 1px solid currentColor; border
 .share-card-victory svg { flex: none; color: var(--share-accent); }
 .share-dialog .share-primary { min-height: 49px; }
 .share-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-.share-actions button { padding-inline: 8px; font-size: .825rem; }
+.share-actions .quiet-button { padding-inline: 8px; font-size: .825rem; }
 .share-actions svg { flex: none; }
 .share-platforms { display: flex; flex-wrap: wrap; gap: 0 13px; margin-top: 12px; border-top: 1px solid var(--line-faint); }
 .share-platforms .text-button { padding-inline: 0; gap: 4px; font-size: .75rem; }
@@ -398,6 +408,7 @@ kbd { font-size: .84em; padding: 2px 4px; border: 1px solid currentColor; border
 .share-link { width: 100%; font-size: .75rem; }
 .share-status { color: var(--muted); font-size: .75rem; }
 .share-status:not(:empty) { margin-top: 10px; }
+.share-social { margin-top: 12px; }
 .clipboard-field { position: fixed; left: -200vw; top: 0; }
 .error-page { margin: 10vh auto; width: min(600px, 90%); }
 .error-page h1 { font: 750 46px/1 var(--display); margin-bottom: 10px; }
