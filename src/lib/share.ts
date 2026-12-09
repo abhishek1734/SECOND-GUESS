@@ -41,28 +41,50 @@ export async function scoreCard(run: Run, category: Category): Promise<Blob | nu
   canvas.height = 630
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
-  ctx.fillStyle = '#0b0c13'
-  ctx.fillRect(0, 0, 1200, 630)
-  ctx.strokeStyle = '#282a3a'
-  for (let x = 0; x < 1200; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 630); ctx.stroke() }
-  for (let y = 0; y < 630; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1200, y); ctx.stroke() }
-  const draw = (text: string, x: number, y: number, font: string, color: string) => {
+  const display = '"Space Grotesk Variable", sans-serif'
+  const label = '"Inter Variable", sans-serif'
+  await Promise.allSettled([document.fonts.load(`700 32px ${display}`), document.fonts.load(`650 24px ${label}`)])
+
+  ctx.fillStyle = '#101119'
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  const glow = ctx.createRadialGradient(142, 30, 0, 142, 30, 755)
+  glow.addColorStop(0, category.accent + '35')
+  glow.addColorStop(1, category.accent + '00')
+  ctx.fillStyle = glow
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  ctx.fillStyle = category.accent
+  ctx.fillRect(0, 0, canvas.width, 9)
+
+  const draw = (text: string, x: number, y: number, font: string, color: string, width: number) => {
     ctx.fillStyle = color
     ctx.font = font
-    ctx.fillText(text, x, y, 1050)
+    ctx.fillText(text, x, y, width)
   }
-  draw('SECOND GUESS.', 72, 125, 'bold 66px sans-serif', '#f7f7f4')
-  draw(category.name.toUpperCase(), 75, 186, 'bold 24px monospace', category.accent)
-  draw(format(run.score), 64, 348, 'bold 164px sans-serif', category.accent)
-  draw(`BEST STREAK  ${run.longest}`, 76, 422, 'bold 32px monospace', '#f7f7f4')
-  draw(`I survived ${run.correct} ${run.correct === 1 ? 'question' : 'questions'}. Can you beat me?`, 76, 480, '30px sans-serif', '#c9c8d2')
-  draw(gameUrl().href, 76, 555, '21px monospace', '#f7f7f4')
-  ctx.strokeStyle = category.accent
-  ctx.lineWidth = 3
-  for (const radius of [38, 65, 100, 140]) {
-    ctx.beginPath()
-    ctx.arc(982, 300, radius, 0, 2 * Math.PI)
-    ctx.stroke()
-  }
+  const text = '#f7f7f4'
+  const muted = '#c9c8d2'
+  ctx.strokeStyle = '#3a3b4c'
+  ctx.beginPath()
+  ctx.moveTo(68, 142)
+  ctx.lineTo(1132, 142)
+  ctx.moveTo(820, 193)
+  ctx.lineTo(820, 472)
+  ctx.moveTo(68, 526)
+  ctx.lineTo(1132, 526)
+  ctx.stroke()
+
+  draw('SECOND GUESS', 68, 101, `700 40px ${display}`, text, 440)
+  ctx.textAlign = 'right'
+  draw(category.name.toUpperCase(), 1132, 101, '700 24px monospace', category.accent, 550)
+  ctx.textAlign = 'left'
+
+  draw('Final score', 68, 236, `650 28px ${label}`, muted, 300)
+  draw(format(run.score), 60, 427, `700 180px ${display}`, category.accent, 715)
+  draw('Correct', 863, 230, `650 25px ${label}`, muted, 269)
+  draw(format(run.correct), 860, 298, `700 63px ${display}`, text, 272)
+  draw('Best streak', 863, 386, `650 25px ${label}`, muted, 269)
+  draw(format(run.longest), 860, 454, `700 63px ${display}`, text, 272)
+
+  const address = gameUrl()
+  draw(address.host + address.pathname.replace(/\/$/, ''), 68, 578, `650 25px ${label}`, muted, 1064)
   return new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
 }

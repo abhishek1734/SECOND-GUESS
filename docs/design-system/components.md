@@ -29,6 +29,7 @@
 | Scoreboard trigger | Show the player’s place to the left of the trophy when available. Use the trophy alone for an unranked mobile run and retain an accessible label. | [Scoreboard trigger](../../src/features/game/Scoreboard.tsx), [app header](../../src/main.tsx) |
 | Leaderboard | Separate **Your runs** and **Global scores**. Filter by category and show place, player or run, and right-aligned score. Highlight the player’s row where available. Provide a readable loading, empty, or unavailable state. | [Leaderboard](../../src/components/Sheets.tsx) |
 | Live-player indicator | Pair a yellow dot with the count and the singular or plural label. Display 0 when the service reports 0. Hide the indicator when data is unavailable. | [Presence indicator](../../src/components/LivePlayers.tsx), [polling hook](../../src/hooks/useLivePlayers.ts) |
+| Share card | Give the score the most visual weight in the preview and PNG. Keep correct answers and best streak together beside it. Put the challenge action first and disclose the full link on demand. | [Share dialog](../../src/components/Sheets.tsx), [PNG export](../../src/lib/share.ts) |
 | Dialog | Use the shared Radix dialog with a title, close button, keyboard focus management, and a scrollable panel. Keep the dialog responsive and return focus to its opener when possible. | [Dialog](../../src/components/Dialog.tsx) |
 
 [Foundations](README.md) · [Design guide](../design-guide/README.md)
