@@ -74,6 +74,7 @@ Keep space between the prompt and its answer list. Use borders around surfaces t
 
 - Use the shared Framer Motion entry curve `[0.22, 1, 0.36, 1]` and exit curve `[0.4, 0, 1, 1]`. The shared spring uses stiffness `350` and damping `28`. [Motion helpers](../../src/lib/motion.ts)
 - In the countdown, each character scales from `0.65` to `1` as it fades in and grows to `1.18` as it fades out. Each transition takes 210 ms. Keep the background transparent. With reduced motion, the digits fade at a fixed scale.
+- When the next question arrives, reveal the question label, prompt, visual when present, and answers in that order. Stagger the answers by 30 ms. Keep the timer and score in place and skip the entrance motion with reduced motion enabled.
 - Use a brief answer-state cue. The result screen displays a badge for a personal record and adds a score roll and burst when motion is enabled.
 - Respect the operating system preference and the in-game **Reduce motion** setting. Keep result text and state icons readable regardless of motion.
 - The speaker button controls music and sound effects together. Settings provide separate controls. Keep audio cues supplementary to the visible and announced state.
