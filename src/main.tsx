@@ -10,7 +10,7 @@ import { useLivePlayers } from './hooks/useLivePlayers'
 import { useGameEffects } from './hooks/useGameEffects'
 import { useScoreboard } from './hooks/useScoreboard'
 import { RunBackdrop } from './components/Art'
-import { CategorySelect, Landing, type Challenge } from './components/Landing'
+import { CategorySelect, Landing, type SharedRun } from './components/Landing'
 import { Leaderboard, Settings, ShareSheet } from './components/Sheets'
 import { SoundToggle } from './components/SoundToggle'
 import { Countdown, Play } from './features/game/Play'
@@ -19,12 +19,13 @@ import { sound } from './lib/audio'
 import { enter, format } from './lib/motion'
 import { localPlace } from './lib/scoreboard'
 
-function readChallenge(): Challenge | undefined {
+function readSharedRun(): SharedRun | undefined {
   const query = new URLSearchParams(window.location.search)
   const category = categories.find(item => item.id === query.get('category'))
+  if (!category) return
   const beat = query.get('beat')
-  const score = Number(beat)
-  if (category && beat && Number.isSafeInteger(score) && score >= 0) return { category, score }
+  const target = beat && /^\d+$/.test(beat) ? Number(beat) : undefined
+  return { category, target: target !== undefined && Number.isSafeInteger(target) ? target : undefined }
 }
 
 class GameBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -36,11 +37,12 @@ class GameBoundary extends Component<{ children: ReactNode }, { failed: boolean 
   }
 }
 
-function openCategories() {
+function startGame(shared?: SharedRun) {
   const game = useGame.getState()
   sound('click', game.sound)
   if (!history.state?.secondGuessRun) history.pushState({ secondGuessRun: true }, '')
-  game.chooseCategory()
+  if (shared) game.start(shared.category.id, false, shared)
+  else game.chooseCategory()
 }
 
 function goHome() {
@@ -53,7 +55,7 @@ function App() {
   const state = useGame()
   const { phase, category, sound: soundOn, result } = state
   const [sheet, setSheet] = useState<'settings' | 'leaderboard' | 'live-board' | 'share' | null>(null)
-  const [challenge] = useState(readChallenge)
+  const [shared] = useState(readSharedRun)
   const userPrefersReduced = useReducedMotion()
   const reduced = state.reduced || !!userPrefersReduced
   const { countdown, seconds, progress } = useGameEffects()
@@ -75,7 +77,10 @@ function App() {
     const onBack = () => {
       const game = useGame.getState()
       if (history.state?.secondGuessRun) {
-        if (game.phase === 'landing') game.chooseCategory()
+        if (game.phase === 'landing') {
+          if (shared) game.start(shared.category.id, false, shared)
+          else game.chooseCategory()
+        }
       } else if (game.phase !== 'landing') {
         game.home()
         setSheet(null)
@@ -83,7 +88,7 @@ function App() {
     }
     window.addEventListener('popstate', onBack)
     return () => window.removeEventListener('popstate', onBack)
-  }, [])
+  }, [shared])
 
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
@@ -112,7 +117,6 @@ function App() {
   }, [sheet])
 
   const close = () => setSheet(null)
-  const target = challenge?.category.id === category ? challenge.score : undefined
 
   return <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
     <motion.div className={`app-shell screen-${screen} ${screen !== 'landing' && screen !== 'categories' ? 'themed-run' : ''}`} style={{ '--accent': activeCategory.accent } as CSSProperties}
@@ -148,12 +152,12 @@ function App() {
       <AnimatePresence mode="wait" initial={false}>
         <motion.main key={screen} className="main-view" initial={{ opacity: 0, y: reduced ? 0 : 9 }} animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: reduced ? 0 : -6 }} transition={{ duration: .17, ease: enter }}>
-          {screen === 'landing' && <Landing start={openCategories} livePlayers={livePlayers} />}
-          {screen === 'categories' && <CategorySelect reduced={reduced} challenge={challenge} />}
+          {screen === 'landing' && <Landing start={() => startGame(shared)} livePlayers={livePlayers} shared={shared} />}
+          {screen === 'categories' && <CategorySelect reduced={reduced} />}
           {screen === 'countdown' && <Countdown count={countdown} category={activeCategory} reduced={reduced} />}
-          {screen === 'play' && <Play category={activeCategory} progress={progress} seconds={seconds} reduced={reduced} challenge={target} onBack={state.chooseCategory}
+          {screen === 'play' && <Play category={activeCategory} progress={progress} seconds={seconds} reduced={reduced} challenge={state.challengeTarget} onBack={state.chooseCategory}
             board={live.board} rank={live.rank} openScoreboard={() => setSheet(live.board ? 'live-board' : 'leaderboard')} />}
-          {screen === 'over' && <Results category={activeCategory} challenge={target} reduced={reduced} share={() => setSheet('share')} leaderboard={() => setSheet('leaderboard')} />}
+          {screen === 'over' && <Results category={activeCategory} reduced={reduced} share={() => setSheet('share')} leaderboard={() => setSheet('leaderboard')} />}
         </motion.main>
       </AnimatePresence>
     </motion.div>

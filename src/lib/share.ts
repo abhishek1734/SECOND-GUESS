@@ -1,5 +1,5 @@
-import type { Category } from '../data/categories'
-import type { Run } from '../store/game'
+import type { Category, CategoryId } from '../data/categories'
+import { beatenChallenge, type Run } from '../store/game'
 import { format } from './motion'
 
 export function gameUrl() {
@@ -9,9 +9,14 @@ export function gameUrl() {
   return url
 }
 
-export function challengeUrl(run: Run) {
+export function categoryUrl(category: CategoryId) {
   const url = gameUrl()
-  url.searchParams.set('category', run.category)
+  url.searchParams.set('category', category)
+  return url
+}
+
+export function challengeUrl(run: Run) {
+  const url = categoryUrl(run.category)
   url.searchParams.set('beat', String(run.score))
   return url.href
 }
@@ -85,6 +90,10 @@ export async function scoreCard(run: Run, category: Category): Promise<Blob | nu
   draw(format(run.longest), 860, 454, `700 63px ${display}`, text, 272)
 
   const address = gameUrl()
-  draw(address.host + address.pathname.replace(/\/$/, ''), 68, 578, `650 25px ${label}`, muted, 1064)
+  const target = beatenChallenge(run)
+  if (target !== undefined) {
+    draw(`You beat your friend’s score of ${format(target)}!`, 68, 565, `700 26px ${label}`, category.accent, 1064)
+  }
+  draw(address.host + address.pathname.replace(/\/$/, ''), 68, target === undefined ? 578 : 601, `650 23px ${label}`, muted, 1064)
   return new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
 }

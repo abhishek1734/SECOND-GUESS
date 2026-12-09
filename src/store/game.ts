@@ -17,6 +17,11 @@ export interface Run {
   record: boolean
   badges: Badge[]
   ended: number
+  challengeTarget?: number
+}
+
+export function beatenChallenge(run: Run) {
+  return run.challengeTarget !== undefined && run.score > run.challengeTarget ? run.challengeTarget : undefined
 }
 
 const shuffle = <T,>(items: readonly T[]) => {
@@ -56,6 +61,7 @@ interface Game {
   perfect: boolean
   kept: number
   result: Run | null
+  challengeTarget: number | undefined
   history: Run[]
   personalBests: Partial<Record<CategoryId, number>>
   badges: Badge[]
@@ -63,7 +69,7 @@ interface Game {
   sound: boolean
   music: boolean
   reduced: boolean
-  start: (category: CategoryId, retry?: boolean) => void
+  start: (category: CategoryId, retry?: boolean, shared?: { target?: number }) => void
   next: () => void
   answer: (index: number | null, time?: number) => void
   confirm: (index: number) => void
@@ -81,15 +87,17 @@ const reset = {
   seen: [] as string[], number: 0, order: [] as number[], positions: [] as number[],
   positionCounts: [0, 0, 0, 0], score: 0, streak: 0, longest: 0, right: 0,
   times: [] as number[], started: 0, duration: 15_000, selected: null, answerTime: 0,
-  hinted: false, reshuffled: false, delta: 0, perfect: false, runBadges: [] as Badge[], result: null,
+  hinted: false, reshuffled: false, delta: 0, perfect: false, runBadges: [] as Badge[], result: null, challengeTarget: undefined,
 }
 
 export const useGame = create<Game>()(persist((set, get) => ({
   ...reset, phase: 'landing', category: 'color', question: questions.color[0],
   history: [], personalBests: {}, badges: [], kept: 0, sound: true, music: true, reduced: false,
-  start: (category, retry) => {
-    if (category === 'chaos' && get().history.length === 0) return
-    set({ ...reset, category, phase: 'countdown' })
+  start: (category, retry, shared) => {
+    const game = get()
+    if (category === 'chaos' && !shared && game.history.length === 0) return
+    const challengeTarget = retry && game.category === category ? game.challengeTarget : shared?.target
+    set({ ...reset, category, challengeTarget, phase: 'countdown' })
     if (retry) get().next()
   },
   next: () => {
@@ -193,6 +201,7 @@ export const useGame = create<Game>()(persist((set, get) => ({
       category: game.category, score: game.score, correct: game.right, attempts: game.times.length,
       longest: game.longest, average: game.times.reduce((sum, time) => sum + time, 0) / game.times.length,
       previousBest, record: game.score > previousBest, badges: game.runBadges, ended: Date.now(),
+      challengeTarget: game.challengeTarget,
     }
     set({ phase: 'over', result, history: [result, ...game.history].slice(0, 100),
       personalBests: { ...game.personalBests, [game.category]: Math.max(game.score, previousBest) } })

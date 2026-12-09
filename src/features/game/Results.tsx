@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { Category } from '../../data/categories'
 import { enter, format, spring } from '../../lib/motion'
 import { sound } from '../../lib/audio'
-import { useGame } from '../../store/game'
+import { beatenChallenge, useGame } from '../../store/game'
+import { ScoreCardPreview } from '../../components/ScoreCardPreview'
 import { QuestionVisual } from './QuestionVisual'
 
 const recordPieces = Array.from({ length: 30 }, (_, index) => {
@@ -29,27 +30,27 @@ function RecordBurst() {
   </div>
 }
 
-export function Results({ category, reduced, share, leaderboard, challenge }: {
+export function Results({ category, reduced, share, leaderboard }: {
   category: Category
   reduced: boolean
   share: () => void
   leaderboard: () => void
-  challenge?: number
 }) {
   const { result, question, selected, start, chooseCategory, sound: soundOn } = useGame()
   const heading = useRef<HTMLHeadingElement>(null)
   const [roll, setRoll] = useState(0)
+  const won = !!result && beatenChallenge(result) !== undefined
 
   useEffect(() => {
     heading.current?.focus({ preventScroll: true })
   }, [])
 
   useEffect(() => {
-    if (!result) return
+    if (!result || won) return
     if (reduced) { setRoll(result.score); return }
     const animation = animate(0, result.score, { duration: .5, ease: enter, onUpdate: value => setRoll(Math.round(value)) })
     return () => animation.stop()
-  }, [result, reduced])
+  }, [result, reduced, won])
 
   if (!result) return null
   const stats = [
@@ -62,13 +63,16 @@ export function Results({ category, reduced, share, leaderboard, challenge }: {
   return <div className="results game-width">
     <header className="result-heading">
       <p className="eyebrow category-eyebrow">{category.name}</p>
-      <h1 ref={heading} tabIndex={-1}>{selected === null ? 'Time’s up.' : 'Second-guessed.'}</h1>
+      <h1 ref={heading} tabIndex={-1}>{won ? 'Challenge beaten!' : selected === null ? 'Time’s up.' : 'Second-guessed.'}</h1>
     </header>
-    <div className="score-card">
+    <div className={won ? 'score-card challenge-win' : 'score-card'}>
       {result.record && !reduced && <RecordBurst />}
+      {won && <ScoreCardPreview run={result} />}
       <div className="score-value">
-        <span className="sr-only">Final score: {format(result.score)}</span>
-        <strong className="final-score" aria-hidden="true">{format(roll)}</strong>
+        {!won && <>
+          <span className="sr-only">Final score: {format(result.score)}</span>
+          <strong className="final-score" aria-hidden="true">{format(roll)}</strong>
+        </>}
         {result.record && <motion.span className="record" initial={reduced ? false : { opacity: 0, scale: .72 }}
           animate={{ opacity: 1, scale: 1 }} transition={spring}>
           <Trophy size={14} aria-hidden="true" /> {result.previousBest === 0 ? 'First record' : 'New record'}
@@ -79,7 +83,7 @@ export function Results({ category, reduced, share, leaderboard, challenge }: {
       </p>}
       {!result.record && result.previousBest > 0 && <p>Personal best <strong>{format(result.previousBest)}</strong>
         {result.previousBest > result.score && <> · {format(result.previousBest - result.score)} points to go</>}</p>}
-      {challenge !== undefined && <p className="challenge-result">{result.score > challenge ? 'Challenge beaten.' : `Challenge target: beat ${format(challenge)}.`}</p>}
+      {!won && result.challengeTarget !== undefined && <p className="challenge-result">Challenge target: beat {format(result.challengeTarget)}.</p>}
     </div>
     <div className="result-actions">
       <motion.button className="primary-button" whileTap={reduced ? {} : { scale: .98 }} transition={spring}

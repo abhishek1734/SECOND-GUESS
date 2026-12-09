@@ -1,13 +1,14 @@
-import { useState, type CSSProperties } from 'react'
+import { useState } from 'react'
 import { Award, Copy, Download, ExternalLink, Link, Music2, Share2, Volume2, PersonStanding } from 'lucide-react'
 import { categories, categoryById, type CategoryId } from '../data/categories'
-import { useGame, badgeNames, tier, tierNames, type Run } from '../store/game'
-import { challengeUrl, copyText, gameUrl, scoreCard } from '../lib/share'
+import { useGame, badgeNames, beatenChallenge, tier, tierNames, type Run } from '../store/game'
+import { categoryUrl, challengeUrl, copyText, scoreCard } from '../lib/share'
 import { format } from '../lib/motion'
 import { sound } from '../lib/audio'
 import { localPlace } from '../lib/scoreboard'
 import { Dialog } from './Dialog'
 import { LivePlayers } from './LivePlayers'
+import { ScoreCardPreview } from './ScoreCardPreview'
 import { useScoreboard } from '../hooks/useScoreboard'
 
 export function Settings({ close }: { close: () => void }) {
@@ -88,11 +89,14 @@ export function ShareSheet({ run, close }: { run: Run; close: () => void }) {
   const [status, setStatus] = useState('')
   const link = challengeUrl(run)
   const score = format(run.score)
-  const message = `I scored ${score} in ${category.name} on SECOND GUESS. Think you can beat me? 👀`
-  const address = gameUrl().href
+  const target = beatenChallenge(run)
+  const message = target === undefined
+    ? `I scored ${score} in ${category.name} on SECOND GUESS. Think you can beat me? 👀`
+    : `I scored ${score} in ${category.name} on SECOND GUESS and beat my friend’s score of ${format(target)}!`
+  const address = categoryUrl(run.category).href
   const copy = async (text: string, note: string) => {
     try { await copyText(text); setStatus(note) }
-    catch { setStatus('Clipboard unavailable. Open Challenge link to copy the link manually.') }
+    catch { setStatus('Clipboard unavailable. Open View links to copy a link manually.') }
   }
   const download = async () => {
     try {
@@ -108,23 +112,14 @@ export function ShareSheet({ run, close }: { run: Run; close: () => void }) {
     } catch { setStatus('Could not generate an image. You can still copy your score.') }
   }
   return <Dialog title="Share your score" close={close} className="share-dialog">
-    <div className="share-preview" style={{ '--share-accent': category.accent, '--score-length': score.length } as CSSProperties}>
-      <div className="share-card-header">
-        <span className="share-card-brand"><img src="./favicon.svg" width={19} height={19} alt="" />SECOND GUESS</span>
-        <span className="share-card-category mono">{category.name}</span>
-      </div>
-      <dl className="share-card-results">
-        <div className="share-card-score"><dt>Final score</dt><dd>{score}</dd></div>
-        <div><dt>Correct</dt><dd>{format(run.correct)}</dd></div>
-        <div><dt>Best streak</dt><dd>{format(run.longest)}</dd></div>
-      </dl>
-    </div>
+    <ScoreCardPreview run={run} />
     <button className="primary-button full share-primary" onClick={() => void copy(link, 'Challenge link copied.')}><Link size={18} aria-hidden="true" /> Challenge a friend</button>
     <div className="share-actions">
       <button className="quiet-button" onClick={() => void copy(`${message} ${address}`, 'Score copied.')}><Copy size={17} aria-hidden="true" /> Copy score</button>
       <button className="quiet-button" onClick={() => void download()}><Download size={17} aria-hidden="true" /> Save image</button>
     </div>
     <div className="share-platforms">
+      <button className="text-button" onClick={() => void copy(address, 'Category link copied.')}><Link size={14} aria-hidden="true" /> Copy category link</button>
       {typeof navigator.share === 'function' && <button className="text-button" onClick={async () => {
         try { await navigator.share({ title: 'SECOND GUESS', text: message, url: address }) }
         catch (error) { if (!(error instanceof DOMException && error.name === 'AbortError')) setStatus('Device sharing is unavailable. Try copying the score.') }
@@ -133,8 +128,13 @@ export function ShareSheet({ run, close }: { run: Run; close: () => void }) {
       <a className="text-button" target="_blank" rel="noreferrer" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}`}>LinkedIn <ExternalLink size={13} aria-hidden="true" /></a>
     </div>
     <details className="share-details">
-      <summary>Challenge link</summary>
-      <input className="share-link" aria-label="Challenge link" readOnly value={link} onFocus={event => event.currentTarget.select()} />
+      <summary>View links</summary>
+      <label className="share-link-field">Challenge link
+        <input className="share-link" readOnly value={link} onFocus={event => event.currentTarget.select()} />
+      </label>
+      <label className="share-link-field">Category link
+        <input className="share-link" readOnly value={address} onFocus={event => event.currentTarget.select()} />
+      </label>
     </details>
     <p className="share-status" role="status">{status}</p>
   </Dialog>

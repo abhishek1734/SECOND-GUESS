@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMotionValue } from 'framer-motion'
-import { useGame } from '../store/game'
+import { beatenChallenge, useGame } from '../store/game'
 import { sound } from '../lib/audio'
 
 export function useGameEffects() {
@@ -29,8 +29,10 @@ export function useGameEffects() {
       }, 2000)
       return () => clearTimeout(timeout)
     }
-    if (phase === 'over' && useGame.getState().result?.record) {
-      sound('record', audioEnabled())
+    if (phase === 'over') {
+      const result = useGame.getState().result
+      if (result && beatenChallenge(result) !== undefined) sound('challenge', audioEnabled())
+      else if (result?.record) sound('record', audioEnabled())
       return
     }
     if (phase !== 'correct' && phase !== 'wrong') return

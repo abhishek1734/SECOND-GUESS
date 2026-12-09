@@ -123,7 +123,7 @@ h1, h2, h3, p, dl, dd { margin: 0; }
   padding: 14px; border-radius: 14px; background: var(--panel); text-align: left;
   transition: background-color .18s;
 }
-.category-card:hover:not(:disabled), .category-card.challenged { background: color-mix(in srgb, var(--card-accent) 12%, var(--panel)); }
+.category-card:hover:not(:disabled) { background: color-mix(in srgb, var(--card-accent) 12%, var(--panel)); }
 .category-card:disabled { color: var(--muted); }
 .card-art-field {
   display: grid; place-items: center; flex: none; width: 45px; height: 45px; border-radius: 10px;
@@ -319,6 +319,7 @@ kbd { font-size: .84em; padding: 2px 4px; border: 1px solid currentColor; border
 .score-card p strong { color: var(--text); }
 .score-card .record-improvement strong { color: var(--accent-ink); }
 .score-card .challenge-result { color: var(--active-ink); }
+.challenge-win .record-burst { z-index: 1; }
 .result-actions { display: grid; grid-template-columns: 1.5fr auto auto; gap: 10px; margin-bottom: 27px; }
 .result-actions button { min-height: 53px; padding-inline: clamp(12px, 2.3vw, 25px); }
 .result-actions .primary-button { box-shadow: 0 6px 21px color-mix(in srgb, var(--accent-fill) 27%, transparent); }
@@ -380,6 +381,11 @@ kbd { font-size: .84em; padding: 2px 4px; border: 1px solid currentColor; border
   margin-top: 4px; color: var(--share-accent); letter-spacing: -.065em; overflow-wrap: anywhere;
   font-size: clamp(1.25rem, min(17cqi, calc(115cqi / var(--score-length))), 4.5rem);
 }
+.share-preview .share-card-victory {
+  display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; padding-top: 12px;
+  border-top: 1px solid var(--line); color: var(--text); font-size: .875rem;
+}
+.share-card-victory svg { flex: none; color: var(--share-accent); }
 .share-dialog .share-primary { min-height: 49px; }
 .share-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
 .share-actions button { padding-inline: 8px; font-size: .825rem; }
@@ -388,6 +394,7 @@ kbd { font-size: .84em; padding: 2px 4px; border: 1px solid currentColor; border
 .share-platforms .text-button { padding-inline: 0; gap: 4px; font-size: .75rem; }
 .share-details summary { color: var(--muted); cursor: pointer; width: fit-content; min-height: 44px; align-content: center; font-size: .75rem; }
 .share-details summary:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
+.share-link-field { display: grid; gap: 4px; margin-bottom: 9px; color: var(--muted); font-size: .75rem; }
 .share-link { width: 100%; font-size: .75rem; }
 .share-status { color: var(--muted); font-size: .75rem; }
 .share-status:not(:empty) { margin-top: 10px; }
