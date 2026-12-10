@@ -31,8 +31,10 @@ export function useGameEffects() {
     }
     if (phase === 'over') {
       const result = useGame.getState().result
-      if (result && beatenChallenge(result) !== undefined) sound('challenge', audioEnabled())
-      else if (result?.record) sound('record', audioEnabled())
+      if (!result) return
+      if (beatenChallenge(result) !== undefined) sound('challenge', audioEnabled())
+      else if (result.challengeTarget !== undefined || result.score < result.previousBest) sound('shortfall', audioEnabled())
+      else if (result.record) sound('record', audioEnabled())
       return
     }
     if (phase !== 'correct' && phase !== 'wrong') return

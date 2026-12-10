@@ -77,22 +77,26 @@ const QuestionPanel = forwardRef<HTMLDivElement, { game: ReturnType<typeof useGa
 
     return <motion.div ref={ref} className="question-panel" inert={!present} aria-hidden={!present}
       exit={{ opacity: 0, y: reduced ? 0 : -8, transition: { duration: reduced ? 0 : .13 } }}>
-      <motion.div className="question-top mono" {...questionEntrance(reduced, 0)}>
-        <span>Question {ordinal(number)}</span>
-        <span className="question-tier">{tierNames[level - 1]}</span>
-      </motion.div>
-      <motion.h1 ref={heading} tabIndex={-1} {...questionEntrance(reduced, .025)}>{question.prompt}</motion.h1>
-      {question.visualComponent && <motion.div {...questionEntrance(reduced, .055)}>
-        <QuestionVisual question={question} active={phase === 'play' && present} select={game.answer} reduced={reduced} />
-      </motion.div>}
-      <OptionList game={game} reduced={reduced} />
-      {((streak > 0 && !hinted && phase === 'play') || game.perfect) && <motion.div className="question-foot" {...questionEntrance(reduced, .14)}>
-        {game.perfect ? <span className="perfect-bonus">Perfect Instinct · +25</span> :
-          <button className="text-button hint-button" onClick={() => { sound('click', game.sound); game.hint() }}>
-            <Lightbulb size={16} /> Hint · −1 streak
-          </button>}
-      </motion.div>}
-      {hinted && <p className="hint-note" role="status">{question.trickNote}</p>}
+      <div className="question-content">
+        <motion.div className="question-top mono" {...questionEntrance(reduced, 0)}>
+          <span>Question {ordinal(number)}</span>
+          <span className="question-tier">{tierNames[level - 1]}</span>
+        </motion.div>
+        <motion.h1 ref={heading} tabIndex={-1} {...questionEntrance(reduced, .025)}>{question.prompt}</motion.h1>
+        {question.visualComponent && <motion.div {...questionEntrance(reduced, .055)}>
+          <QuestionVisual question={question} active={phase === 'play' && present} select={game.answer} reduced={reduced} />
+        </motion.div>}
+      </div>
+      <div className="question-answers">
+        <OptionList game={game} reduced={reduced} />
+        {((streak > 0 && !hinted && phase === 'play') || game.perfect) && <motion.div className="question-foot" {...questionEntrance(reduced, .14)}>
+          {game.perfect ? <span className="perfect-bonus">Perfect Instinct · +25</span> :
+            <button className="text-button hint-button" onClick={() => { sound('click', game.sound); game.hint() }}>
+              <Lightbulb size={16} /> Hint · −1 streak
+            </button>}
+        </motion.div>}
+        {hinted && <p className="hint-note" role="status">{question.trickNote}</p>}
+      </div>
     </motion.div>
   },
 )

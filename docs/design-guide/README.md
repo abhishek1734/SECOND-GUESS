@@ -21,6 +21,7 @@ Use this guide when changing a screen or adding an interaction. For values and c
 | Up to 540 px | Smaller top bar, compact vertical category cards, two-column result stats, and full-width retry |
 | Up to 640 px | Full-width play area with side padding, icon-led quiz header, and one column of answer buttons |
 | Coarse pointer in landscape, up to 520 px tall | Use the compact quiz header and restore two answer columns |
+| Touch tablet in landscape | Place the prompt and visual on the left, with stacked answers and the hint on the right |
 | Up to 720 px | Two-column category picker |
 | Wider desktop | Center the layout, use three category columns and two answer columns, and limit line length |
 
