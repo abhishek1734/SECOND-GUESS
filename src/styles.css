@@ -75,22 +75,26 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 .brand-dot { color: var(--accent-ink); }
 .wordmark-gap { letter-spacing: -.03em; }
 .top-actions { display: flex; align-items: center; gap: 4px; }
-.coffee-slot { position: relative; flex: none; width: 174px; height: 44px; margin-left: 6px; }
+.coffee-slot { position: relative; flex: none; width: 184px; height: 44px; margin-left: 6px; }
 .coffee-card {
   position: absolute; inset: 0 0 auto auto; width: 100%; border-radius: 12px;
   background: var(--panel); transition: box-shadow 240ms ease;
 }
-.coffee-card[data-expanded="true"] { box-shadow: 0 8px 25px #0006, 0 0 0 1px var(--line); }
+.coffee-card[data-expanded="true"] { box-shadow: 0 12px 28px #0007, 0 0 0 1px var(--line); }
 .coffee-qr {
   display: grid; grid-template-rows: 0fr; opacity: 0;
   transition: grid-template-rows 280ms cubic-bezier(.22, 1, .36, 1), opacity 200ms ease;
 }
 .coffee-card[data-expanded="true"] .coffee-qr { grid-template-rows: 1fr; opacity: 1; }
-.coffee-qr > div { overflow: hidden; min-height: 0; }
-.coffee-qr img {
-  display: block; width: calc(100% - 28px); height: auto; aspect-ratio: 1;
-  margin: 14px auto; background: white; border-radius: 14px;
+.coffee-qr-clip { overflow: hidden; min-height: 0; }
+.coffee-qr-content { display: grid; gap: 10px; padding: 10px 15px 13px; text-align: center; }
+.coffee-divider {
+  display: flex; align-items: center; gap: 9px;
+  color: var(--subtle); font-size: .75rem; line-height: 1.25;
 }
+.coffee-divider::before, .coffee-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.coffee-qr img { display: block; width: 100%; height: auto; aspect-ratio: 1; padding: 16px; background: white; border-radius: 14px; }
+.coffee-qr-content p { color: var(--muted); font-size: .75rem; line-height: 1.35; }
 .coffee-link {
   display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px;
   border: 1px solid #000; border-radius: 12px; background: #ffdd00; color: #000;
@@ -464,7 +468,7 @@ kbd { font-size: .84em; padding: 2px 4px; border: 1px solid currentColor; border
   .wordmark { font-size: 19px; }
   .brand-icon { width: 29px; height: 29px; }
   .coffee-slot { width: 44px; margin-left: 4px; }
-  .coffee-card[data-expanded="true"] { width: 174px; }
+  .coffee-card[data-expanded="true"] { width: 184px; }
   .coffee-card[data-expanded="false"] .coffee-label { display: none; }
   .category-grid { gap: 10px; }
   .category-card { min-height: 116px; align-items: flex-start; flex-direction: column; gap: 9px; padding: 11px; position: relative; }

@@ -32,11 +32,6 @@ export function CoffeeButton({ reduced }: { reduced: boolean }) {
     }}
     onBlur={() => setExpanded(false)}>
     <div className="coffee-card" data-expanded={expanded} data-reduced={reduced}>
-      <div id={qrId} className="coffee-qr" aria-hidden={!expanded}>
-        <div>
-          <img src="./coffee-qr.png" width={150} height={150} alt="Scan to open Buy me a coffee" />
-        </div>
-      </div>
       <a className="coffee-link" href={coffeeUrl} target="_blank" rel="noopener noreferrer"
         aria-label="Buy me a coffee" aria-expanded={expanded} aria-controls={qrId}
         onFocus={event => { if (event.currentTarget.matches(':focus-visible')) setExpanded(true) }}
@@ -51,6 +46,15 @@ export function CoffeeButton({ reduced }: { reduced: boolean }) {
         }}>
         <span className="coffee-emoji" aria-hidden="true">☕</span><span className="coffee-label">Buy me a coffee</span>
       </a>
+      <div id={qrId} className="coffee-qr" aria-hidden={!expanded}>
+        <div className="coffee-qr-clip">
+          <div className="coffee-qr-content">
+            <span className="coffee-divider">or</span>
+            <img src="./coffee-qr.png" width={152} height={152} alt="QR code for Buy me a coffee" />
+            <p>Scan to support.</p>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 }
