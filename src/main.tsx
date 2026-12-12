@@ -13,6 +13,7 @@ import { RunBackdrop } from './components/Art'
 import { CategorySelect, Landing, type SharedRun } from './components/Landing'
 import { Leaderboard, Settings, ShareSheet } from './components/Sheets'
 import { SoundToggle } from './components/SoundToggle'
+import { CoffeeButton } from './components/CoffeeButton'
 import { Countdown, Play } from './features/game/Play'
 import { Results } from './features/game/Results'
 import { sound } from './lib/audio'
@@ -137,6 +138,7 @@ function App() {
             </button>
             <SoundToggle />
             <button className="icon-button settings-button" onClick={() => setSheet('settings')} aria-label="Settings" title="Settings"><Settings2 size={19} /></button>
+            <CoffeeButton reduced={reduced} />
           </div>
         </div>
       </header>}
