@@ -119,7 +119,13 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 .eyebrow { color: var(--accent-ink); font-size: 11px; letter-spacing: .16em; font-weight: 750; text-transform: uppercase; }
 .category-eyebrow { color: var(--active-ink); }
 
-.screen-landing .main-view { display: grid; align-items: center; }
+.screen-landing .main-view { display: grid; grid-template-rows: 1fr auto; align-items: center; }
+.home-credit {
+  padding: 0 16px max(18px, env(safe-area-inset-bottom));
+  color: var(--subtle); text-align: center; font-size: .75rem; line-height: 1.5;
+}
+.home-credit a { color: white; font-weight: 650; text-underline-offset: 3px; }
+.home-credit a:hover, .home-credit a:focus-visible { text-decoration: underline; }
 .title-screen {
   --hero-heading-gap: clamp(24px, 3vw, 38px);
   --hero-action-gap: clamp(24px, 2.6vw, 34px);

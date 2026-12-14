@@ -154,7 +154,12 @@ function App() {
       <AnimatePresence mode="wait" initial={false}>
         <motion.main key={screen} className="main-view" initial={{ opacity: 0, y: reduced ? 0 : 9 }} animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: reduced ? 0 : -6 }} transition={{ duration: .17, ease: enter }}>
-          {screen === 'landing' && <Landing start={() => startGame(shared)} livePlayers={livePlayers} shared={shared} />}
+          {screen === 'landing' && <>
+            <Landing start={() => startGame(shared)} livePlayers={livePlayers} shared={shared} />
+            <footer className="home-credit">
+              Made by <a href="https://www.linkedin.com/in/abhishekumardesign/" target="_blank" rel="noopener noreferrer">Abhishek Kumar</a>
+            </footer>
+          </>}
           {screen === 'categories' && <CategorySelect reduced={reduced} />}
           {screen === 'countdown' && <Countdown count={countdown} category={activeCategory} reduced={reduced} />}
           {screen === 'play' && <Play category={activeCategory} progress={progress} seconds={seconds} reduced={reduced} challenge={state.challengeTarget} onBack={state.chooseCategory}
