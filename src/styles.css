@@ -121,30 +121,33 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 
 .screen-landing .main-view { display: grid; align-items: center; }
 .title-screen {
+  --hero-heading-gap: clamp(24px, 3vw, 38px);
+  --hero-action-gap: clamp(24px, 2.6vw, 34px);
   display: grid; justify-items: center; text-align: center;
-  padding-block: clamp(34px, 8vh, 80px);
+  padding-block: clamp(36px, 7svh, 76px);
 }
-.title-eyebrows { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 15px; margin-bottom: 18px; }
+.title-eyebrows { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 18px; margin-bottom: var(--hero-heading-gap); }
 .title-eyebrow { color: var(--yellow); font: 650 10px/1.3 var(--mono); letter-spacing: .15em; }
 .live-players { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 10px; font-weight: 650; text-transform: uppercase; }
 .live-players i { width: 6px; height: 6px; border-radius: 50%; background: var(--yellow); }
 .title-screen h1 {
-  display: grid; justify-items: center;
-  font: 750 clamp(49px, 7vw, 106px)/.91 var(--display); letter-spacing: -.077em;
+  display: grid; justify-items: center; row-gap: .05em; max-width: 100%; text-wrap: balance;
+  font: 750 clamp(42px, 7vw, 106px)/.98 var(--display); letter-spacing: -.071em;
 }
 .title-screen h1 > span { color: var(--yellow); }
-.title-description { max-width: 53ch; margin-top: clamp(19px, 3.4vh, 30px); color: var(--muted); font-size: clamp(14px, 2.4vw, 17px); line-height: 1.55; }
+.title-description { max-width: 50ch; margin-top: var(--hero-heading-gap); color: var(--muted); font-size: clamp(15px, 2.4vw, 17px); line-height: 1.6; text-wrap: balance; }
 .title-start {
   display: inline-flex; justify-content: center; align-items: center; gap: 11px;
-  min-height: 54px; min-width: 154px; margin-top: 22px; padding: 0 18px 0 25px;
+  min-height: 54px; min-width: min(168px, 100%); max-width: 100%; margin-top: var(--hero-action-gap); padding: 10px 18px;
   border-radius: 99px; background: var(--yellow); color: var(--bg);
-  font: 750 16px/1 var(--sans); box-shadow: 0 3px 0 #887617;
+  font: 750 16px/1.25 var(--sans); text-wrap: balance; box-shadow: 0 3px 0 #887617;
 }
+.title-start svg { flex: none; }
 .title-start:hover { background: var(--accent-hover); }
 .title-start:active { translate: 0 2px; box-shadow: none; }
-.title-note { margin-top: 12px; color: var(--subtle); font-size: 12px; }
+.title-note { margin-top: 14px; color: var(--subtle); font-size: 12px; line-height: 1.5; text-wrap: balance; }
 .title-best {
-  display: inline-flex; justify-content: center; align-items: center; gap: 8px; margin-top: 16px;
+  display: inline-flex; justify-content: center; align-items: center; gap: 8px; margin-top: 21px;
   color: var(--muted); font: 650 11px var(--mono); letter-spacing: .09em; text-transform: uppercase;
 }
 .title-best svg { color: var(--yellow); }
@@ -460,8 +463,12 @@ kbd { font-size: .84em; padding: 2px 4px; border: 1px solid currentColor; border
 @media (max-width: 540px) {
   .content-width, .game-width { width: calc(100% - 32px); }
   .topbar-inner { min-height: 60px; }
-  .title-screen h1 { font-size: clamp(38px, 10.2vw, 54px); }
-  .title-start { min-height: 56px; min-width: 174px; font-size: 18px; }
+  .title-screen { --hero-heading-gap: 22px; --hero-action-gap: 24px; padding-block: clamp(24px, 5svh, 42px); }
+  .title-screen h1 { font-size: clamp(2rem, 11vw, 3.375rem); line-height: 1.02; letter-spacing: -.065em; }
+  .title-eyebrows { gap: 7px 12px; }
+  .title-description { max-width: 34ch; font-size: 15px; }
+  .title-start { min-height: 56px; min-width: min(174px, 100%); padding-inline: 16px; font-size: 17px; }
+  .title-best { margin-top: 17px; }
   .top-actions { gap: 0; }
   .top-actions .icon-button { width: 44px; }
   .top-actions .icon-button svg { width: 21px; height: 21px; }
@@ -490,6 +497,14 @@ kbd { font-size: .84em; padding: 2px 4px; border: 1px solid currentColor; border
   .result-stats > div { min-height: 64px; border-radius: 13px; }
   .run-mark-cross { right: 17%; }
   .screen-over .run-mark-grid, .screen-over .run-mark-square { display: none; }
+}
+
+@media (orientation: landscape) and (any-pointer: coarse) and (max-height: 500px) {
+  .title-screen { --hero-heading-gap: 14px; --hero-action-gap: 16px; padding-block: 18px; }
+  .title-screen h1 { font-size: clamp(2rem, 5.5vw, 3rem); }
+  .title-description { font-size: 15px; }
+  .title-start { min-height: 48px; }
+  .title-note, .title-best { margin-top: 10px; }
 }
 
 @media (max-width: 360px) {

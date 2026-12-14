@@ -47,7 +47,7 @@ The interface uses a dark theme with yellow actions, category-specific accents, 
 
 | Element | Current type treatment |
 | --- | --- |
-| Home headline | 750 weight, 49–106 px in the base rule, 38–54 px at widths up to 540 px |
+| Home headline | 750 weight, 42–106 px in the base rule, 32–54 px at widths up to 540 px, and 32–48 px in short touch-device landscape |
 | Question prompt | 700 weight and 1.15 line height, 25–43 px in the base rule, 28–42 px in mobile portrait |
 | Answer text | 550 weight and 1.37 line height, 14 px base and 16 px on mobile |
 | Countdown | 700 weight and 71–119 px with tabular numerals |
