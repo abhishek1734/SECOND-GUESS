@@ -579,10 +579,10 @@ kbd { font-size: .84em; padding: 2px 4px; border: 1px solid currentColor; border
 }
 
 @media (max-width: 640px), (orientation: landscape) and (any-pointer: coarse) and (max-height: 520px) {
-  body:has(.app-shell) { overflow: hidden; }
+  body:has(.app-shell) { min-height: 0; }
   .app-shell { min-height: 0; height: 100svh; height: 100dvh; }
   .topbar { flex-shrink: 0; }
-  .main-view { min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; }
+  .main-view { min-height: 0; overflow-y: auto; }
 }
 
 @media (orientation: landscape) and (pointer: coarse) and (max-height: 520px) {
