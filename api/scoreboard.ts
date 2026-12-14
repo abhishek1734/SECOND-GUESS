@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import postgres from 'postgres'
 import type { CategoryId } from '../src/data/categories'
+import { readPlayerProfile } from '../src/data/playerProfile.js'
 import type { BoardStanding } from '../src/lib/scoreboard'
 
 type ScoreRequest = IncomingMessage & { body?: unknown }
@@ -38,6 +39,13 @@ function prepareSchema(db: NonNullable<typeof sql>) {
     `
     await tx`
       CREATE INDEX IF NOT EXISTS second_guess_presence_last_seen ON second_guess_presence (last_seen)
+    `
+    await tx`
+      CREATE TABLE IF NOT EXISTS second_guess_profiles (
+        player_key text PRIMARY KEY,
+        display_name text NOT NULL,
+        designation text NOT NULL DEFAULT ''
+      )
     `
   }).then(() => undefined).catch((error: unknown) => {
     schemaReady = undefined
@@ -107,6 +115,29 @@ export default async function handler(req: ScoreRequest, res: ServerResponse) {
     }
     return
   }
+  if (url.searchParams.get('profile') === '1') {
+    if (req.method !== 'POST') {
+      res.setHeader('Allow', 'POST')
+      json(res, 405, { error: 'method' })
+      return
+    }
+    const profile = readPlayerProfile(await requestBody(req).catch(() => null))
+    if (!profile) { json(res, 400, { error: 'profile' }); return }
+    try {
+      await prepareSchema(sql)
+      await sql`
+        INSERT INTO second_guess_profiles (player_key, display_name, designation)
+        VALUES (${playerKey}, ${profile.name}, ${profile.designation})
+        ON CONFLICT (player_key) DO UPDATE SET
+          display_name = EXCLUDED.display_name,
+          designation = EXCLUDED.designation
+      `
+      json(res, 200, profile)
+    } catch {
+      json(res, 503, { error: 'unavailable' })
+    }
+    return
+  }
 
   let category: unknown = url.searchParams.get('category')
   let score: unknown = Number(url.searchParams.get('score') ?? 0)
@@ -149,13 +180,15 @@ export default async function handler(req: ScoreRequest, res: ServerResponse) {
         LIMIT 10
       ),
       ranked AS (
-        SELECT RANK() OVER (ORDER BY score DESC)::int AS rank,
-               'Player ' || upper(substr(player_key, 1, 6)) AS name,
-               score, correct, player_key = ${playerKey} AS self, scored_at, player_key
-        FROM top_scores
+        SELECT RANK() OVER (ORDER BY top.score DESC)::int AS rank,
+               COALESCE(profile.display_name, 'Player ' || upper(substr(top.player_key, 1, 6))) AS name,
+               NULLIF(profile.designation, '') AS designation,
+               top.score, top.correct, top.player_key = ${playerKey} AS self, top.scored_at, top.player_key
+        FROM top_scores AS top
+        LEFT JOIN second_guess_profiles AS profile ON profile.player_key = top.player_key
       )
       SELECT
-        COALESCE((SELECT jsonb_agg(jsonb_build_object('rank', rank, 'name', name, 'score', score, 'correct', correct, 'self', self)
+        COALESCE((SELECT jsonb_agg(jsonb_build_object('rank', rank, 'name', name, 'designation', designation, 'score', score, 'correct', correct, 'self', self)
                       ORDER BY score DESC, scored_at, player_key) FROM ranked), '[]'::jsonb) AS leaders,
         CASE WHEN ${score}::int > 0 THEN (
           SELECT count(*)::int + 1 FROM second_guess_scores
@@ -166,9 +199,10 @@ export default async function handler(req: ScoreRequest, res: ServerResponse) {
           WHERE other.category = self.category AND other.score > self.score
         ) END AS "playerRank",
         (SELECT count(*)::int FROM second_guess_scores WHERE category = ${category}) AS players,
-        ${playerName}::text AS "playerName"
+        COALESCE(profile.display_name, ${playerName}::text) AS "playerName"
       FROM (SELECT 1) AS standing
       LEFT JOIN second_guess_scores AS self ON self.category = ${category} AND self.player_key = ${playerKey}
+      LEFT JOIN second_guess_profiles AS profile ON profile.player_key = ${playerKey}
     `
     json(res, 200, board)
   } catch {

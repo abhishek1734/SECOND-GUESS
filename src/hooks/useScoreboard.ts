@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CategoryId } from '../data/categories'
+import type { PlayerProfile } from '../data/playerProfile'
 import { scoreboardIdentity, type BoardStanding } from '../lib/scoreboard'
 
 type BoardResponse = { category: CategoryId; score: number; board: BoardStanding | null }
 
-export function useScoreboard(category: CategoryId, score = 0, correct = 0, active = true) {
+export function useScoreboard(category: CategoryId, score = 0, correct = 0, active = true, profile: PlayerProfile | null = null) {
   const [response, setResponse] = useState<BoardResponse>()
   const published = useRef<Partial<Record<CategoryId, number>>>({})
+  const syncedProfile = useRef<PlayerProfile | null>(null)
 
   useEffect(() => {
     if (!active) return
@@ -17,6 +19,17 @@ export function useScoreboard(category: CategoryId, score = 0, correct = 0, acti
         const publish = correct > 0 && score > (published.current[category] ?? 0)
         const query = new URLSearchParams({ category, score: String(score) })
         const headers = { Authorization: `Bearer ${scoreboardIdentity()}` }
+        if (profile && profile !== syncedProfile.current) {
+          const saved = await fetch('/api/scoreboard?profile=1', {
+            method: 'POST',
+            headers: { ...headers, 'Content-Type': 'application/json' },
+            body: JSON.stringify(profile),
+            signal: request.signal,
+          })
+          if (!saved.ok) throw new Error('Profile unavailable')
+          if (request.signal.aborted) return
+          syncedProfile.current = profile
+        }
         const result = await fetch(publish ? '/api/scoreboard' : `/api/scoreboard?${query}`, {
           signal: request.signal,
           ...(publish ? {
@@ -38,7 +51,7 @@ export function useScoreboard(category: CategoryId, score = 0, correct = 0, acti
     }
     void update()
     return () => { request.abort(); clearTimeout(timer) }
-  }, [category, score, correct, active])
+  }, [category, score, correct, active, profile])
 
   const current = response?.category === category ? response : undefined
   return {

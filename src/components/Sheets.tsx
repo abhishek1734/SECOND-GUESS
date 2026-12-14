@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Award, Copy, Download, Link, Linkedin, Music2, Share2, Volume2, PersonStanding } from 'lucide-react'
+import { ArrowRight, Award, Copy, Download, Link, Linkedin, Music2, Share2, UserRound, Volume2, PersonStanding } from 'lucide-react'
 import { categories, categoryById, type CategoryId } from '../data/categories'
 import { useGame, badgeNames, beatenChallenge, tier, tierNames, type Run } from '../store/game'
 import { categoryUrl, challengeUrl, copyText, scoreCard } from '../lib/share'
@@ -11,9 +11,12 @@ import { LivePlayers } from './LivePlayers'
 import { ScoreCardPreview } from './ScoreCardPreview'
 import { useScoreboard } from '../hooks/useScoreboard'
 
-export function Settings({ close }: { close: () => void }) {
+export function Settings({ close, editProfile }: { close: () => void; editProfile: () => void }) {
   const game = useGame()
   return <Dialog title="Settings" close={close}>
+    <button className="setting setting-profile" onClick={editProfile}>
+      <UserRound size={18} /> Player profile <ArrowRight size={16} aria-hidden="true" />
+    </button>
     {([
       { id: 'music', label: 'Music', icon: Music2 },
       { id: 'sound', label: 'Sound effects', icon: Volume2 },
@@ -34,8 +37,8 @@ export function Leaderboard({ close, initial, livePlayers, global = false }: { c
   const runs = history.filter(run => run.category === filter).sort((a, b) => b.score - a.score || b.ended - a.ended).slice(0, 10)
   const rows = showGlobal
     ? (board?.leaders ?? []).map((entry, index) => ({
-      key: `${entry.name}-${index}`, rank: entry.rank, name: entry.self ? 'You' : entry.name,
-      detail: tierNames[tier(entry.correct) - 1], score: entry.score, highlight: entry.self,
+      key: `${entry.name}-${index}`, rank: entry.rank, name: entry.self ? `${entry.name} (you)` : entry.name,
+      detail: [entry.designation, tierNames[tier(entry.correct) - 1]].filter(Boolean).join(' · '), score: entry.score, highlight: entry.self,
     }))
     : runs.map((run, index) => ({
       key: `${run.ended}-${index}`, rank: localPlace(runs, filter, run.score),

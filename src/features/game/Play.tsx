@@ -136,7 +136,7 @@ export function Play({ category, progress, seconds, reduced, challenge, onBack, 
         <span><strong>{format(score)}</strong> pts</span>
         <span className={streak ? 'hud-streak' : 'hud-streak hud-streak-empty'}><Flame size={14} aria-hidden="true" /> <strong>{streak}</strong> streak{multiplier(streak) > 1 && <em>×{multiplier(streak)}</em>}</span>
         {challenge !== undefined && <span className="hud-target">Beat {format(challenge)}</span>}
-        {leader && <span className="hud-leader">Leader · {leader.self ? 'You' : leader.name} <strong>{format(leader.score)}</strong></span>}
+        {leader && <span className="hud-leader"><span>Leader · {leader.self ? 'You' : leader.name}</span> <strong>{format(leader.score)}</strong></span>}
       </div>
       <div className="timer-row">
         <div className="timer-track" role="meter" aria-label="Time remaining" aria-valuemin={0} aria-valuemax={Math.ceil(game.duration / 1000)} aria-valuenow={Math.min(seconds, Math.ceil(game.duration / 1000))}>

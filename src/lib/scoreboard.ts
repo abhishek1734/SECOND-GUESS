@@ -4,6 +4,7 @@ import type { Run } from '../store/game'
 export interface BoardEntry {
   rank: number
   name: string
+  designation?: string | null
   score: number
   correct: number
   self: boolean

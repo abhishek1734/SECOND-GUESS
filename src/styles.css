@@ -215,7 +215,8 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 .hud-streak svg, .hud-streak em { color: var(--yellow); }
 .hud-streak em { font-style: normal; font-size: 11px; }
 .game-hud .hud-target { color: var(--active-ink); }
-.game-hud .hud-leader { margin-left: auto; font-size: 11px; }
+.game-hud .hud-leader { min-width: 0; margin-left: auto; font-size: 11px; }
+.hud-leader > span { overflow-wrap: anywhere; }
 .timer-row { display: flex; align-items: center; gap: 10px; min-height: 23px; }
 .timer-track { flex: 1; height: 4px; background: var(--raised); border-radius: 99px; overflow: hidden; }
 .timer-bar { position: relative; height: 100%; background: var(--yellow); transform-origin: left; }
@@ -394,6 +395,17 @@ kbd { font-size: .84em; padding: 2px 4px; border: 1px solid currentColor; border
 .dialog-description { font-size: 13px; margin: 5px 0 11px; }
 .setting { display: flex; align-items: center; gap: 11px; min-height: 52px; width: 100%; text-align: left; border-bottom: 1px solid var(--line); color: var(--text); font-size: 13px; font-weight: 650; }
 .setting:last-child { border-bottom: 0; }
+.setting-profile svg:last-child { margin-left: auto; }
+.setting-profile:hover { color: var(--accent-ink); }
+.player-profile-form { display: grid; gap: 14px; }
+.player-profile-form label { display: grid; gap: 6px; color: var(--text); font-size: 14px; font-weight: 600; }
+.player-profile-form label small { color: var(--muted); font-weight: 400; letter-spacing: 0; }
+.player-profile-form :is(input, select) {
+  width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--well); color: var(--text); font-size: 16px; font-weight: 400;
+}
+.player-profile-form button:disabled { opacity: .45; }
+.player-profile-error { color: var(--red); font-size: 13px; }
 .setting > svg { color: var(--muted); }
 .setting i { margin-left: auto; width: 33px; height: 18px; padding: 2px; background: var(--raised); border: 1px solid var(--line); border-radius: 18px; }
 .setting i::after { content: ''; display: block; width: 12px; height: 12px; border-radius: 50%; background: var(--muted); }
@@ -613,7 +625,7 @@ kbd { font-size: .84em; padding: 2px 4px; border: 1px solid currentColor; border
 .leaderboard-table :is(th, td):first-child { width: 64px; }
 .leaderboard-table :is(th, td):last-child { text-align: right; }
 .leaderboard-table td strong { color: var(--text); font: 700 18px var(--display); font-variant-numeric: tabular-nums; }
-.rank-name { display: block; color: var(--text); font-size: 13px; font-weight: 650; }
+.rank-name { display: block; color: var(--text); font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
 .leaderboard-table td small { display: block; margin-top: 3px; font-size: 11px; letter-spacing: 0; }
 .leaderboard-table .rank-first { color: var(--accent-ink); font-weight: 750; }
 .leaderboard-table .rank-self { background: var(--accent-wash); }

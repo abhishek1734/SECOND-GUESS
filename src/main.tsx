@@ -14,6 +14,7 @@ import { CategorySelect, Landing, type SharedRun } from './components/Landing'
 import { Leaderboard, Settings, ShareSheet } from './components/Sheets'
 import { SoundToggle } from './components/SoundToggle'
 import { CoffeeButton } from './components/CoffeeButton'
+import { PlayerProfile } from './components/PlayerProfile'
 import { Countdown, Play } from './features/game/Play'
 import { Results } from './features/game/Results'
 import { sound } from './lib/audio'
@@ -55,7 +56,7 @@ function App() {
   useBackgroundMusic()
   const state = useGame()
   const { phase, category, sound: soundOn, result } = state
-  const [sheet, setSheet] = useState<'settings' | 'leaderboard' | 'live-board' | 'share' | null>(null)
+  const [sheet, setSheet] = useState<'settings' | 'profile' | 'enter-name' | 'leaderboard' | 'live-board' | 'share' | null>(null)
   const [shared] = useState(readSharedRun)
   const userPrefersReduced = useReducedMotion()
   const reduced = state.reduced || !!userPrefersReduced
@@ -63,7 +64,7 @@ function App() {
   const activeCategory = categoryById(category)
   const isPlaying = ['play', 'correct', 'wrong', 'doubt'].includes(phase)
   const screen = isPlaying ? 'play' : phase
-  const live = useScoreboard(category, state.score, state.right, isPlaying || phase === 'over' || phase === 'landing')
+  const live = useScoreboard(category, state.score, state.right, isPlaying || phase === 'over' || phase === 'landing', state.profile)
   const livePlayers = useLivePlayers(screen === 'play' || screen === 'countdown',
     screen === 'landing' || sheet === 'leaderboard' || sheet === 'live-board')
   const recentRun = state.history.find(run => run.category === category)
@@ -79,7 +80,8 @@ function App() {
       const game = useGame.getState()
       if (history.state?.secondGuessRun) {
         if (game.phase === 'landing') {
-          if (shared) game.start(shared.category.id, false, shared)
+          if (!game.profile) setSheet('enter-name')
+          else if (shared) game.start(shared.category.id, false, shared)
           else game.chooseCategory()
         }
       } else if (game.phase !== 'landing') {
@@ -155,7 +157,7 @@ function App() {
         <motion.main key={screen} className="main-view" initial={{ opacity: 0, y: reduced ? 0 : 9 }} animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: reduced ? 0 : -6 }} transition={{ duration: .17, ease: enter }}>
           {screen === 'landing' && <>
-            <Landing start={() => startGame(shared)} livePlayers={livePlayers} shared={shared} />
+            <Landing start={() => { if (state.profile) startGame(shared); else setSheet('enter-name') }} livePlayers={livePlayers} shared={shared} />
             <footer className="home-credit">
               Made by <a href="https://www.linkedin.com/in/abhishekumardesign/" target="_blank" rel="noopener noreferrer">Abhishek Kumar</a>
             </footer>
@@ -168,7 +170,13 @@ function App() {
         </motion.main>
       </AnimatePresence>
     </motion.div>
-    {sheet === 'settings' && <Settings close={close} />}
+    {sheet === 'settings' && <Settings close={close} editProfile={() => setSheet('profile')} />}
+    {(sheet === 'profile' || sheet === 'enter-name') && <PlayerProfile profile={state.profile} starting={sheet === 'enter-name'} close={close}
+      save={profile => {
+        state.setProfile(profile)
+        close()
+        if (sheet === 'enter-name') startGame(shared)
+      }} />}
     {(sheet === 'leaderboard' || sheet === 'live-board') && <Leaderboard close={close} initial={category} livePlayers={livePlayers} global={sheet === 'live-board'} />}
     {sheet === 'share' && result && <ShareSheet close={close} run={result} />}
   </MotionConfig>

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import type { CategoryId } from '../data/categories'
+import type { PlayerProfile } from '../data/playerProfile'
 import { questions, type Question } from '../data/questions'
 
 export const badgeNames = ['First Blood', '10 Streak', 'Unshakeable', 'Speed Demon', 'Chaos Survivor'] as const
@@ -69,6 +70,8 @@ interface Game {
   sound: boolean
   music: boolean
   reduced: boolean
+  profile: PlayerProfile | null
+  setProfile: (profile: PlayerProfile) => void
   start: (category: CategoryId, retry?: boolean, shared?: { target?: number }) => void
   next: () => void
   answer: (index: number | null, time?: number) => void
@@ -92,7 +95,8 @@ const reset = {
 
 export const useGame = create<Game>()(persist((set, get) => ({
   ...reset, phase: 'landing', category: 'color', question: questions.color[0],
-  history: [], personalBests: {}, badges: [], kept: 0, sound: true, music: true, reduced: false,
+  history: [], personalBests: {}, badges: [], kept: 0, sound: true, music: true, reduced: false, profile: null,
+  setProfile: profile => set({ profile }),
   start: (category, retry, shared) => {
     const game = get()
     if (category === 'chaos' && !shared && game.history.length === 0) return
@@ -220,7 +224,7 @@ export const useGame = create<Game>()(persist((set, get) => ({
     setItem: (name, value) => { try { localStorage.setItem(name, value) } catch { /* storage unavailable */ } },
     removeItem: name => { try { localStorage.removeItem(name) } catch { /* storage unavailable */ } },
   })),
-  partialize: ({ history, personalBests, badges, kept, sound, music, reduced }) => ({
-    history, personalBests, badges, kept, sound, music, reduced,
+  partialize: ({ history, personalBests, badges, kept, sound, music, reduced, profile }) => ({
+    history, personalBests, badges, kept, sound, music, reduced, profile,
   }),
 }))
