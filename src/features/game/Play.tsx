@@ -72,7 +72,10 @@ const QuestionPanel = forwardRef<HTMLDivElement, { game: ReturnType<typeof useGa
       const target = heading.current
       if (!target) return
       target.focus({ preventScroll: true })
-      if (target.getBoundingClientRect().top < 0) window.scrollTo({ top: 0, behavior: 'instant' })
+      if (target.getBoundingClientRect().top < 0) {
+        target.closest('.main-view')?.scrollTo({ top: 0, behavior: 'instant' })
+        window.scrollTo({ top: 0, behavior: 'instant' })
+      }
     }, [])
 
     return <motion.div ref={ref} className="question-panel" inert={!present} aria-hidden={!present}
