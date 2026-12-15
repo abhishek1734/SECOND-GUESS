@@ -1,10 +1,11 @@
 import { animate, motion } from 'framer-motion'
-import { Award, BookOpen, Check, Grid2X2, RotateCcw, Share2, Trophy, X } from 'lucide-react'
+import { BookOpen, Check, Grid2X2, RotateCcw, Share2, Trophy, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Category } from '../../data/categories'
 import { enter, format, spring } from '../../lib/motion'
 import { sound } from '../../lib/audio'
 import { beatenChallenge, useGame } from '../../store/game'
+import { AchievementBadge } from '../../components/AchievementBadge'
 import { ScoreCardPreview } from '../../components/ScoreCardPreview'
 import { QuestionVisual } from './QuestionVisual'
 
@@ -102,7 +103,12 @@ export function Results({ category, reduced, share, leaderboard }: {
       <p className="why-explanation">{question.explanation}</p>
     </section>
     <dl className="result-stats">{stats.map(({ name, value }) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
-    {!!result.badges.length && <div className="earned-badges">{result.badges.map(badge => <span key={badge}><Award size={16} />{badge}</span>)}</div>}
+    {result.badges.length > 0 && <section className="result-badges" aria-labelledby="result-badges-heading">
+      <h2 id="result-badges-heading">Badges earned</h2>
+      <ul className="achievement-list" role="list">{result.badges.map(badge => (
+        <AchievementBadge key={badge} badge={badge} />
+      ))}</ul>
+    </section>}
     <button className="text-button result-leaderboard" onClick={leaderboard}><Trophy size={16} /> Your top 10</button>
   </div>
 }

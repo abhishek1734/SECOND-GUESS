@@ -385,9 +385,17 @@ kbd { font-size: .84em; padding: 2px 4px; border: 1px solid currentColor; border
 .result-stats dt { color: var(--muted); font-size: 12px; }
 .result-stats dd { font: 700 25px/1.04 var(--display); letter-spacing: -.03em; }
 .result-leaderboard { margin-top: 11px; padding-left: 0; }
-.earned-badges { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 9px; }
-.earned-badges > span { display: inline-flex; gap: 5px; align-items: center; border: 1px solid var(--line); background: var(--well); border-radius: 6px; padding: 5px 7px; color: var(--accent-ink); font-size: 11px; }
-.earned-badges .unearned { color: var(--muted); }
+.achievement-list { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 12px 0 0; padding: 0; }
+.achievement-badge {
+  display: grid; justify-items: center; align-content: start; gap: 5px;
+  width: clamp(76px, 19vw, 80px); padding: 7px 3px 9px; border-radius: 10px;
+  background: var(--well); color: var(--text); text-align: center; font-size: 11px; line-height: 1.25; font-weight: 650;
+}
+.achievement-badge img { display: block; width: 62px; height: 62px; object-fit: contain; }
+.achievement-badge.is-locked { color: var(--muted); }
+.achievement-badge.is-locked img { filter: grayscale(1); opacity: .48; }
+.result-badges { margin-top: 20px; }
+.result-badges h2 { font: 700 17px var(--display); }
 .dialog-shade { position: fixed; inset: 0; z-index: 50; background: #0b0b0bc4; backdrop-filter: blur(3px); }
 .dialog-panel { position: fixed; z-index: 51; top: 50%; left: 50%; translate: -50% -50%; width: min(480px, calc(100% - 28px)); max-height: calc(100dvh - 30px); overflow: auto; padding: 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 16px 80px #0006; }
 .dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -631,8 +639,6 @@ kbd { font-size: .84em; padding: 2px 4px; border: 1px solid currentColor; border
 .leaderboard-table .rank-self { background: var(--accent-wash); }
 .leaderboard-badges { padding-top: 17px; margin-top: 15px; border-top: 1px solid var(--line); }
 .leaderboard-badges h3 { font: 700 17px var(--display); }
-.leaderboard-badges .earned-badges { gap: 7px; }
-.leaderboard-badges .earned-badges > span { padding: 6px 8px; }
 
 @media (max-width: 460px) {
   .leaderboard-controls { grid-template-columns: 1fr; gap: 8px; }

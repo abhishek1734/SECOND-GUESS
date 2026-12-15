@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { ArrowRight, Award, Copy, Download, Link, Linkedin, Music2, Share2, UserRound, Volume2, PersonStanding } from 'lucide-react'
+import { ArrowRight, Copy, Download, Link, Linkedin, Music2, Share2, UserRound, Volume2, PersonStanding } from 'lucide-react'
 import { categories, categoryById, type CategoryId } from '../data/categories'
 import { useGame, badgeNames, beatenChallenge, tier, tierNames, type Run } from '../store/game'
 import { categoryUrl, challengeUrl, copyText, scoreCard } from '../lib/share'
 import { format } from '../lib/motion'
 import { sound } from '../lib/audio'
 import { localPlace } from '../lib/scoreboard'
+import { AchievementBadge } from './AchievementBadge'
 import { Dialog } from './Dialog'
 import { LivePlayers } from './LivePlayers'
 import { ScoreCardPreview } from './ScoreCardPreview'
@@ -78,11 +79,9 @@ export function Leaderboard({ close, initial, livePlayers, global = false }: { c
     </table> : <p className="empty-board" role="status">{empty}</p>}
     {!showGlobal && <section className="leaderboard-badges" aria-labelledby="leaderboard-badges">
       <h3 id="leaderboard-badges">Badges</h3>
-      <div className="earned-badges">{badgeNames.map(badge => (
-        <span key={badge} className={badges.includes(badge) ? '' : 'unearned'}>
-          <Award size={15} aria-hidden="true" />{badge}<span className="sr-only">{badges.includes(badge) ? ' earned' : ' locked'}</span>
-        </span>
-      ))}</div>
+      <ul className="achievement-list" role="list">{badgeNames.map(badge => (
+        <AchievementBadge key={badge} badge={badge} locked={!badges.includes(badge)} />
+      ))}</ul>
     </section>}
   </Dialog>
 }

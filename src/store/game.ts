@@ -5,7 +5,7 @@ import type { PlayerProfile } from '../data/playerProfile'
 import { questions, type Question } from '../data/questions'
 
 export const badgeNames = ['First Blood', '10 Streak', 'Unshakeable', 'Speed Demon', 'Chaos Survivor'] as const
-type Badge = typeof badgeNames[number]
+export type Badge = typeof badgeNames[number]
 type Phase = 'landing' | 'categories' | 'countdown' | 'play' | 'doubt' | 'correct' | 'wrong' | 'over'
 export interface Run {
   category: CategoryId
