@@ -159,7 +159,7 @@ function App() {
           {screen === 'landing' && <>
             <Landing start={() => { if (state.profile) startGame(shared); else setSheet('enter-name') }} livePlayers={livePlayers} shared={shared} />
             <footer className="home-credit">
-              Made by <a href="https://www.linkedin.com/in/abhishekumardesign/" target="_blank" rel="noopener noreferrer">Abhishek Kumar</a>
+              Made by <a href="https://www.linkedin.com/in/abhishekumardesign/" target="_blank" rel="noopener noreferrer">Abhishek Kumar</a> <span aria-hidden="true">·</span> <a href="./how-to-play.html">How to play</a>
             </footer>
           </>}
           {screen === 'categories' && <CategorySelect reduced={reduced} />}
