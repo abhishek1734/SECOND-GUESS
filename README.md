@@ -27,7 +27,7 @@ In the repository settings, open **Pages** and choose **GitHub Actions** as the 
 
 ## Live scoreboard on Vercel
 
-Connect a PostgreSQL database to the Vercel project and expose its pooled connection string to the server as `DATABASE_URL` or `POSTGRES_URL`. Deploy the project with that environment variable. The scoreboard API creates the `second_guess_scores`, `second_guess_presence`, and `second_guess_profiles` tables and their indexes on first use. The database role needs permission to create them.
+Connect a PostgreSQL database to the Vercel project and expose its pooled connection string to the server as `DATABASE_URL` or `POSTGRES_URL`. Deploy the project with that environment variable. The scoreboard API creates the `second_guess_scores_v2`, `second_guess_presence`, and `second_guess_profiles` tables and their indexes on first use. The database role needs permission to create them. Scores from before the global leaderboard reset are retained in `second_guess_scores`. Only the current table is used for rankings.
 
 The shared board refreshes approximately every six seconds and records each browser’s best score per category. Your live rank compares the current run with the other players’ best scores. Players enter a public display name before their first run and can choose an optional designation. Both can be edited under Settings → Player profile. Older entries display an automatically assigned name until the player sets a profile. Scoring takes place in the browser, so shared scores are suitable for casual play. When the API is unavailable, the in-game scoreboard switches to personal scores stored in the current browser.
 

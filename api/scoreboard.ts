@@ -18,7 +18,7 @@ function prepareSchema(db: NonNullable<typeof sql>) {
     // Serialize initialization across cold starts.
     await tx`SELECT pg_advisory_xact_lock(634951207::bigint)`
     await tx`
-      CREATE TABLE IF NOT EXISTS second_guess_scores (
+      CREATE TABLE IF NOT EXISTS second_guess_scores_v2 (
         category text NOT NULL,
         player_key text NOT NULL,
         score integer NOT NULL CHECK (score > 0),
@@ -28,8 +28,8 @@ function prepareSchema(db: NonNullable<typeof sql>) {
       )
     `
     await tx`
-      CREATE INDEX IF NOT EXISTS second_guess_scores_order
-        ON second_guess_scores (category, score DESC, scored_at, player_key)
+      CREATE INDEX IF NOT EXISTS second_guess_scores_v2_order
+        ON second_guess_scores_v2 (category, score DESC, scored_at, player_key)
     `
     await tx`
       CREATE TABLE IF NOT EXISTS second_guess_presence (
@@ -161,20 +161,20 @@ export default async function handler(req: ScoreRequest, res: ServerResponse) {
     await prepareSchema(sql)
     if (req.method === 'POST' && typeof correct === 'number') {
       await sql`
-        INSERT INTO second_guess_scores (category, player_key, score, correct)
+        INSERT INTO second_guess_scores_v2 (category, player_key, score, correct)
         VALUES (${category}, ${playerKey}, ${score}, ${correct})
         ON CONFLICT (category, player_key) DO UPDATE SET
           score = EXCLUDED.score,
           correct = EXCLUDED.correct,
           scored_at = now()
-        WHERE EXCLUDED.score > second_guess_scores.score
+        WHERE EXCLUDED.score > second_guess_scores_v2.score
       `
     }
 
     const [board] = await sql<[BoardStanding]>`
       WITH top_scores AS (
         SELECT player_key, score, correct, scored_at
-        FROM second_guess_scores
+        FROM second_guess_scores_v2
         WHERE category = ${category}
         ORDER BY score DESC, scored_at, player_key
         LIMIT 10
@@ -191,17 +191,17 @@ export default async function handler(req: ScoreRequest, res: ServerResponse) {
         COALESCE((SELECT jsonb_agg(jsonb_build_object('rank', rank, 'name', name, 'designation', designation, 'score', score, 'correct', correct, 'self', self)
                       ORDER BY score DESC, scored_at, player_key) FROM ranked), '[]'::jsonb) AS leaders,
         CASE WHEN ${score}::int > 0 THEN (
-          SELECT count(*)::int + 1 FROM second_guess_scores
+          SELECT count(*)::int + 1 FROM second_guess_scores_v2
           WHERE category = ${category} AND player_key <> ${playerKey} AND score > ${score}
         ) END AS "currentRank",
         CASE WHEN self.player_key IS NOT NULL THEN (
-          SELECT count(*)::int + 1 FROM second_guess_scores AS other
+          SELECT count(*)::int + 1 FROM second_guess_scores_v2 AS other
           WHERE other.category = self.category AND other.score > self.score
         ) END AS "playerRank",
-        (SELECT count(*)::int FROM second_guess_scores WHERE category = ${category}) AS players,
+        (SELECT count(*)::int FROM second_guess_scores_v2 WHERE category = ${category}) AS players,
         COALESCE(profile.display_name, ${playerName}::text) AS "playerName"
       FROM (SELECT 1) AS standing
-      LEFT JOIN second_guess_scores AS self ON self.category = ${category} AND self.player_key = ${playerKey}
+      LEFT JOIN second_guess_scores_v2 AS self ON self.category = ${category} AND self.player_key = ${playerKey}
       LEFT JOIN second_guess_profiles AS profile ON profile.player_key = ${playerKey}
     `
     json(res, 200, board)
