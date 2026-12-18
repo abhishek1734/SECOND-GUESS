@@ -3,6 +3,8 @@ import type { Run } from '../store/game'
 
 export interface BoardEntry {
   rank: number
+  category: CategoryId
+  linkedin?: string | null
   name: string
   designation?: string | null
   score: number

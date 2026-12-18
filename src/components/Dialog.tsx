@@ -8,7 +8,7 @@ export function Dialog({ title, description, children, close, className }: { tit
   const opener = useRef(document.activeElement)
   return <Radix.Root open onOpenChange={open => { if (!open) close() }}>
     <Radix.Portal>
-      <Radix.Overlay asChild><motion.div className="dialog-shade" initial={{ opacity: 0 }} animate={{ opacity: 1 }} /></Radix.Overlay>
+      <Radix.Overlay asChild><motion.div className={className === 'player-details-dialog' ? 'dialog-shade player-details-shade' : 'dialog-shade'} initial={{ opacity: 0 }} animate={{ opacity: 1 }} /></Radix.Overlay>
       <Radix.Content asChild onEscapeKeyDown={event => event.stopPropagation()}
         onCloseAutoFocus={event => {
           if (!(opener.current instanceof HTMLElement) || !opener.current.isConnected) return

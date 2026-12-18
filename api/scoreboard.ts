@@ -47,6 +47,7 @@ function prepareSchema(db: NonNullable<typeof sql>) {
         designation text NOT NULL DEFAULT ''
       )
     `
+    await tx`ALTER TABLE second_guess_profiles ADD COLUMN IF NOT EXISTS linkedin text`
   }).then(() => undefined).catch((error: unknown) => {
     schemaReady = undefined
     throw error
@@ -115,6 +116,42 @@ export default async function handler(req: ScoreRequest, res: ServerResponse) {
     }
     return
   }
+  const session = req.headers['x-player-session']
+  let identity = playerKey
+  if (session !== undefined) {
+    const authUrl = process.env.VITE_SUPABASE_URL
+    const apiKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY
+    if (typeof session !== 'string' || !authUrl || !apiKey) { json(res, 401, { error: 'account' }); return }
+    try {
+      const check = await fetch(new URL('/auth/v1/user', authUrl), {
+        headers: { apikey: apiKey, Authorization: `Bearer ${session}` },
+      })
+      if (!check.ok) { json(res, 401, { error: 'account' }); return }
+      const account = await check.json()
+      if (!account.id || !account.email_confirmed_at || !account.identities?.some(
+        (item: { provider: string }) => item.provider === 'google' || item.provider === 'email'
+      )) { json(res, 403, { error: 'verification required' }); return }
+      identity = createHash('sha256').update(`account:${authUrl}:${account.id}`).digest('hex')
+    } catch { json(res, 503, { error: 'account unavailable' }); return }
+  }
+  if (url.searchParams.has('linkedin')) {
+    if (!session) { json(res, 403, { error: 'verification required' }); return }
+    try {
+      await prepareSchema(sql)
+      if (req.method === 'GET') {
+        const [profile] = await sql`SELECT linkedin FROM second_guess_profiles WHERE player_key = ${identity}`
+        json(res, 200, { linkedin: profile?.linkedin ?? '' }); return
+      }
+      const body = await requestBody(req).catch(() => null)
+      const link = body && typeof body === 'object' && 'linkedin' in body ? body.linkedin : null
+      if (typeof link !== 'string' || (link && !/^https:\/\/(?:www\.)?linkedin\.com\/in\/[a-zA-Z0-9_%~-]{1,150}\/?$/.test(link))) {
+        json(res, 400, { error: 'Enter a LinkedIn profile URL.' }); return
+      }
+      const updated = await sql`UPDATE second_guess_profiles SET linkedin = ${link || null} WHERE player_key = ${identity} RETURNING player_key`
+      json(res, updated.length ? 200 : 409, updated.length ? { saved: true } : { error: 'Save your display name first.' })
+    } catch { json(res, 503, { error: 'unavailable' }) }
+    return
+  }
   if (url.searchParams.get('profile') === '1') {
     if (req.method !== 'POST') {
       res.setHeader('Allow', 'POST')
@@ -127,7 +164,7 @@ export default async function handler(req: ScoreRequest, res: ServerResponse) {
       await prepareSchema(sql)
       await sql`
         INSERT INTO second_guess_profiles (player_key, display_name, designation)
-        VALUES (${playerKey}, ${profile.name}, ${profile.designation})
+        VALUES (${identity}, ${profile.name}, ${profile.designation})
         ON CONFLICT (player_key) DO UPDATE SET
           display_name = EXCLUDED.display_name,
           designation = EXCLUDED.designation
@@ -147,7 +184,7 @@ export default async function handler(req: ScoreRequest, res: ServerResponse) {
     if (!body || typeof body !== 'object') { json(res, 400, { error: 'body' }); return }
     ;({ category, score, correct } = body as Record<string, unknown>)
   }
-  if (typeof category !== 'string' || !Object.hasOwn(categories, category) || !points(score)) {
+  if (typeof category !== 'string' || (!Object.hasOwn(categories, category) && !(category === 'all' && req.method === 'GET')) || !points(score)) {
     json(res, 400, { error: 'score or category' })
     return
   }
@@ -156,13 +193,13 @@ export default async function handler(req: ScoreRequest, res: ServerResponse) {
     return
   }
 
-  const playerName = `Player ${playerKey.slice(0, 6).toUpperCase()}`
+  const playerName = `Player ${identity.slice(0, 6).toUpperCase()}`
   try {
     await prepareSchema(sql)
     if (req.method === 'POST' && typeof correct === 'number') {
       await sql`
         INSERT INTO second_guess_scores_v2 (category, player_key, score, correct)
-        VALUES (${category}, ${playerKey}, ${score}, ${correct})
+        VALUES (${category}, ${identity}, ${score}, ${correct})
         ON CONFLICT (category, player_key) DO UPDATE SET
           score = EXCLUDED.score,
           correct = EXCLUDED.correct,
@@ -172,10 +209,13 @@ export default async function handler(req: ScoreRequest, res: ServerResponse) {
     }
 
     const [board] = await sql<[BoardStanding]>`
-      WITH top_scores AS (
-        SELECT player_key, score, correct, scored_at
+      WITH standings AS (
+        SELECT DISTINCT ON (player_key) player_key, category, score, correct, scored_at
         FROM second_guess_scores_v2
-        WHERE category = ${category}
+        WHERE (${category} = 'all' OR category = ${category})
+        ORDER BY player_key, score DESC, scored_at, category
+      ), top_scores AS (
+        SELECT * FROM standings
         ORDER BY score DESC, scored_at, player_key
         LIMIT 10
       ),
@@ -183,26 +223,26 @@ export default async function handler(req: ScoreRequest, res: ServerResponse) {
         SELECT RANK() OVER (ORDER BY top.score DESC)::int AS rank,
                COALESCE(profile.display_name, 'Player ' || upper(substr(top.player_key, 1, 6))) AS name,
                NULLIF(profile.designation, '') AS designation,
-               top.score, top.correct, top.player_key = ${playerKey} AS self, top.scored_at, top.player_key
+               profile.linkedin, top.category, top.score, top.correct, top.player_key = ${identity} AS self, top.scored_at, top.player_key
         FROM top_scores AS top
         LEFT JOIN second_guess_profiles AS profile ON profile.player_key = top.player_key
       )
       SELECT
-        COALESCE((SELECT jsonb_agg(jsonb_build_object('rank', rank, 'name', name, 'designation', designation, 'score', score, 'correct', correct, 'self', self)
+        COALESCE((SELECT jsonb_agg(jsonb_build_object('rank', rank, 'name', name, 'category', category, 'linkedin', linkedin, 'designation', designation, 'score', score, 'correct', correct, 'self', self)
                       ORDER BY score DESC, scored_at, player_key) FROM ranked), '[]'::jsonb) AS leaders,
         CASE WHEN ${score}::int > 0 THEN (
-          SELECT count(*)::int + 1 FROM second_guess_scores_v2
-          WHERE category = ${category} AND player_key <> ${playerKey} AND score > ${score}
+          SELECT count(*)::int + 1 FROM standings
+          WHERE player_key <> ${identity} AND score > ${score}
         ) END AS "currentRank",
         CASE WHEN self.player_key IS NOT NULL THEN (
-          SELECT count(*)::int + 1 FROM second_guess_scores_v2 AS other
-          WHERE other.category = self.category AND other.score > self.score
+          SELECT count(*)::int + 1 FROM standings AS other
+          WHERE other.score > self.score
         ) END AS "playerRank",
-        (SELECT count(*)::int FROM second_guess_scores_v2 WHERE category = ${category}) AS players,
+        (SELECT count(*)::int FROM standings) AS players,
         COALESCE(profile.display_name, ${playerName}::text) AS "playerName"
       FROM (SELECT 1) AS standing
-      LEFT JOIN second_guess_scores_v2 AS self ON self.category = ${category} AND self.player_key = ${playerKey}
-      LEFT JOIN second_guess_profiles AS profile ON profile.player_key = ${playerKey}
+      LEFT JOIN standings AS self ON self.player_key = ${identity}
+      LEFT JOIN second_guess_profiles AS profile ON profile.player_key = ${identity}
     `
     json(res, 200, board)
   } catch {

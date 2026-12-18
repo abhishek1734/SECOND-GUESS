@@ -644,3 +644,11 @@ kbd { font-size: .84em; padding: 2px 4px; border: 1px solid currentColor; border
   .leaderboard-controls { grid-template-columns: 1fr; gap: 8px; }
   .leaderboard-dialog .dialog-description { margin-bottom: 16px; }
 }
+
+.player-name-line { display: flex; align-items: center; gap: .35rem; }
+.player-name-line .rank-name { min-width: 0; overflow-wrap: anywhere; }
+.player-info { display: inline-grid; place-items: center; flex: none; min-width: 32px; min-height: 32px; background: transparent; border: 0; color: #bcbcc9; cursor: pointer; }
+.player-info:hover, .player-info:focus-visible { color: #ffe424; }
+@media (pointer: coarse) { .player-info { min-width: 44px; min-height: 44px; } }
+.player-details-shade { z-index: 52; }
+.player-details-dialog { z-index: 53; }

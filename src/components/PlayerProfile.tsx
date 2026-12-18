@@ -1,3 +1,4 @@
+import { PlayerAccount } from './PlayerAccount'
 import { useState } from 'react'
 import { designations, displayNameLimit, readPlayerProfile, type PlayerProfile as Profile } from '../data/playerProfile'
 import { Dialog } from './Dialog'
@@ -33,5 +34,6 @@ export function PlayerProfile({ profile, starting, save, close }: {
       {error && <p className="player-profile-error" role="alert">{error}</p>}
       <button className="primary-button full" type="submit" disabled={!name.trim()}>{starting ? 'Continue' : 'Save profile'}</button>
     </form>
+    <PlayerAccount />
   </Dialog>
 }

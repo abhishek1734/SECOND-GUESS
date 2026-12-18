@@ -135,7 +135,7 @@ function App() {
             <img className="brand-icon" src="./favicon.svg" width={33} height={33} alt="" /><span>SECOND<span className="wordmark-gap"> </span>GUESS<span className="brand-dot">.</span></span>
           </button>
           <div className="top-actions">
-            <button className="icon-button top-board" onClick={() => setSheet(live.board ? 'live-board' : 'leaderboard')} aria-label="Leaderboard" aria-description={place} title={place}>
+            <button className="icon-button top-board" onClick={() => setSheet('live-board')} aria-label="Leaderboard" aria-description={place} title={place}>
               <span className="top-board-rank mono">{rank === null ? '—' : `#${format(rank)}`}</span><Trophy size={18} />
             </button>
             <SoundToggle />
@@ -165,7 +165,7 @@ function App() {
           {screen === 'categories' && <CategorySelect reduced={reduced} />}
           {screen === 'countdown' && <Countdown count={countdown} category={activeCategory} reduced={reduced} />}
           {screen === 'play' && <Play category={activeCategory} progress={progress} seconds={seconds} reduced={reduced} challenge={state.challengeTarget} onBack={state.chooseCategory}
-            board={live.board} rank={live.rank} openScoreboard={() => setSheet(live.board ? 'live-board' : 'leaderboard')} />}
+            board={live.board} rank={live.rank} openScoreboard={() => setSheet('live-board')} />}
           {screen === 'over' && <Results category={activeCategory} reduced={reduced} share={() => setSheet('share')} leaderboard={() => setSheet('leaderboard')} />}
         </motion.main>
       </AnimatePresence>
